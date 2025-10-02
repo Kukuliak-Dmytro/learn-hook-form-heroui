@@ -1,21 +1,46 @@
 @import "tailwindcss";
+@plugin './hero.ts';
+/* Note: You may need to change the path to fit your project structure */
+@source '../../node_modules/@heroui/theme/dist/**/*.{js,ts,jsx,tsx}';
+@custom-variant dark (&:is(.dark *));
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
+/* Tailwind theme variables - mapping custom CSS classes to Tailwind CSS variables */
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-primary: var(--primary);
+  --color-secondary: var(--secondary);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-danger: var(--danger);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
 
+/* Light mode variables */
+/* use .light class, since heroUI uses it, and not just :root */
+.light {
+  --background: hsl(0, 0%, 100%);
+  --foreground: hsl(0, 0%, 9%);
+  --primary: hsl(20, 100%, 60%);
+  --secondary: hsl(181, 97%, 70%);
+  --success: hsl(142, 71%, 45%);
+  --warning: hsl(38, 92%, 60%);
+  --danger: hsl(0, 84%, 60%);
+}
+
+/* Dark mode variables */
+/* use .dark class, since heroUI uses it, and not just :root */
+/* for dark theme variables, subtract the lightness value from 100 of the Light theme variables */
 @media (prefers-color-scheme: dark) {
-  :root {
+  .dark {
     --background: #0a0a0a;
     --foreground: #ededed;
+    --primary: hsl(20, 100%, 40%);
+    --secondary: hsl(181, 97%, 30%);
+    --success: hsl(142, 71%, 55%);
+    --warning: hsl(38, 92%, 40%);
+    --danger: hsl(0, 84%, 40%);
   }
 }
 
