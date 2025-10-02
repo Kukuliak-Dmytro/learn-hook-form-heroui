@@ -5,22 +5,24 @@ import { Input } from "@heroui/input";
 import { Button } from "@heroui/button";
 import Link from "next/link";
 import { Divider } from "@heroui/divider";
-import { useState } from "react";
+import { useForm } from "react-hook-form";
+
+interface IFormData {
+    email: string;
+    password: string;
+}
 
 export default function LoginPage() {
-    const [email, setEmail] = useState("");
-    const [password, setPassword] = useState("");
-    const [isLoading, setIsLoading] = useState(false);
+    const {
+        register,
+        handleSubmit,
+        formState: { errors, isSubmitting },
+    } = useForm<IFormData>();
 
-    const handleSubmit = async (e: React.FormEvent) => {
-        e.preventDefault();
-        setIsLoading(true);
-
+    const onSubmit = async (data: IFormData) => {
         // Simulate API call
         await new Promise((resolve) => setTimeout(resolve, 1000));
-
-        console.log("Login attempt:", { email, password });
-        setIsLoading(false);
+        console.log("Login attempt:", data);
     };
 
     return (
@@ -36,35 +38,47 @@ export default function LoginPage() {
                 </CardHeader>
 
                 <CardBody className="py-0">
-                    <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+                    <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4">
                         <Input
                             type="email"
                             label="Email"
                             placeholder="Enter your email"
-                            value={email}
-                            onChange={(e) => setEmail(e.target.value)}
-                            isRequired
                             variant="bordered"
+                            isInvalid={!!errors.email}
+                            errorMessage={errors.email?.message}
+                            {...register("email", {
+                                required: "Email is required",
+                                pattern: {
+                                    value: /\S+@\S+\.\S+/,
+                                    message: "Please enter a valid email address",
+                                },
+                            })}
                         />
 
                         <Input
                             type="password"
                             label="Password"
                             placeholder="Enter your password"
-                            value={password}
-                            onChange={(e) => setPassword(e.target.value)}
-                            isRequired
                             variant="bordered"
+                            isInvalid={!!errors.password}
+                            errorMessage={errors.password?.message}
+                            {...register("password", {
+                                required: "Password is required",
+                                minLength: {
+                                    value: 6,
+                                    message: "Password must be at least 6 characters",
+                                },
+                            })}
                         />
 
                         <Button
                             type="submit"
                             color="primary"
                             size="lg"
-                            isLoading={isLoading}
+                            isLoading={isSubmitting}
                             className="w-full"
                         >
-                            {isLoading ? "Signing in..." : "Sign In"}
+                            {isSubmitting ? "Signing in..." : "Sign In"}
                         </Button>
                     </form>
                 </CardBody>

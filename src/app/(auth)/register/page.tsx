@@ -5,74 +5,33 @@ import { Input } from "@heroui/input";
 import { Button } from "@heroui/button";
 import Link from "next/link";
 import { Divider } from "@heroui/divider";
-import { useState } from "react";
+import { useForm } from "react-hook-form";
+
+interface IRegisterData {
+    name: string;
+    email: string;
+    password: string;
+    confirmPassword: string;
+}
 
 export default function RegisterPage() {
-    const [formData, setFormData] = useState({
-        name: "",
-        email: "",
-        password: "",
-        confirmPassword: "",
-    });
-    const [isLoading, setIsLoading] = useState(false);
-    const [errors, setErrors] = useState<Record<string, string>>({});
+    const {
+        register,
+        handleSubmit,
+        watch,
+        formState: { errors, isSubmitting },
+    } = useForm<IRegisterData>();
 
-    const handleInputChange = (field: string, value: string) => {
-        setFormData((prev) => ({ ...prev, [field]: value }));
+    const password = watch("password");
 
-        // Clear error when user starts typing
-        if (errors[field]) {
-            setErrors((prev) => {
-                const newErrors = { ...prev };
-                delete newErrors[field];
-                return newErrors;
-            });
-        }
-    };
-
-    const validateForm = () => {
-        const newErrors: Record<string, string> = {};
-
-        if (!formData.name.trim()) {
-            newErrors.name = "Name is required";
-        }
-
-        if (!formData.email.trim()) {
-            newErrors.email = "Email is required";
-        } else if (!/\S+@\S+\.\S+/.test(formData.email)) {
-            newErrors.email = "Email is invalid";
-        }
-
-        if (!formData.password) {
-            newErrors.password = "Password is required";
-        } else if (formData.password.length < 6) {
-            newErrors.password = "Password must be at least 6 characters";
-        }
-
-        if (formData.password !== formData.confirmPassword) {
-            newErrors.confirmPassword = "Passwords do not match";
-        }
-
-        setErrors(newErrors);
-        return Object.keys(newErrors).length === 0;
-    };
-
-    const handleSubmit = async (e: React.FormEvent) => {
-        e.preventDefault();
-
-        if (!validateForm()) return;
-
-        setIsLoading(true);
-
-        // Simulate API call
+    const onSubmit = async (data: IRegisterData) => {
+        // Simulate API call and 
         await new Promise((resolve) => setTimeout(resolve, 1000));
-
         console.log("Registration attempt:", {
-            name: formData.name,
-            email: formData.email,
-            password: formData.password,
+            name: data.name,
+            email: data.email,
+            password: data.password,
         });
-        setIsLoading(false);
     };
 
     return (
@@ -88,63 +47,77 @@ export default function RegisterPage() {
                 </CardHeader>
 
                 <CardBody className="py-0">
-                    <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+                    <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4">
                         <Input
                             type="text"
                             label="Full Name"
                             placeholder="Enter your full name"
-                            value={formData.name}
-                            onChange={(e) => handleInputChange("name", e.target.value)}
-                            isRequired
                             variant="bordered"
                             isInvalid={!!errors.name}
-                            errorMessage={errors.name}
+                            errorMessage={errors.name?.message}
+                            {...register("name", {
+                                required: "Name is required",
+                                minLength: {
+                                    value: 2,
+                                    message: "Name must be at least 2 characters",
+                                },
+                            })}
                         />
 
                         <Input
                             type="email"
                             label="Email"
                             placeholder="Enter your email"
-                            value={formData.email}
-                            onChange={(e) => handleInputChange("email", e.target.value)}
-                            isRequired
                             variant="bordered"
                             isInvalid={!!errors.email}
-                            errorMessage={errors.email}
+                            errorMessage={errors.email?.message}
+                            {...register("email", {
+                                required: "Email is required",
+                                pattern: {
+                                    value: /\S+@\S+\.\S+/,
+                                    message: "Please enter a valid email address",
+                                },
+                            })}
                         />
 
                         <Input
                             type="password"
                             label="Password"
                             placeholder="Create a password"
-                            value={formData.password}
-                            onChange={(e) => handleInputChange("password", e.target.value)}
-                            isRequired
                             variant="bordered"
                             isInvalid={!!errors.password}
-                            errorMessage={errors.password}
+                            errorMessage={errors.password?.message}
+                            {...register("password", {
+                                required: "Password is required",
+                                minLength: {
+                                    value: 6,
+                                    message: "Password must be at least 6 characters",
+                                },
+                            })}
                         />
 
                         <Input
                             type="password"
                             label="Confirm Password"
                             placeholder="Confirm your password"
-                            value={formData.confirmPassword}
-                            onChange={(e) => handleInputChange("confirmPassword", e.target.value)}
-                            isRequired
                             variant="bordered"
                             isInvalid={!!errors.confirmPassword}
-                            errorMessage={errors.confirmPassword}
+                            errorMessage={errors.confirmPassword?.message}
+                            {...register("confirmPassword", {
+                                required: "Please confirm your password",
+                                validate: (value) =>
+                                    value === password || "Passwords do not match",
+                            })}
                         />
 
                         <Button
                             type="submit"
                             color="success"
                             size="lg"
-                            isLoading={isLoading}
+                            isLoading={isSubmitting}
                             className="w-full"
                         >
-                            {isLoading ? "Creating Account..." : "Create Account"}
+                            {isSubmitting ? "Creating Account..." : "Create Account"}
                         </Button>
                     </form>
                 </CardBody>
