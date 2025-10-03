@@ -35,7 +35,7 @@ export default function RegisterPage() {
     };
 
     return (
-        <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-green-50 to-emerald-100 p-4">
+        <div className="flex items-center justify-center ">
             <Card className="w-full max-w-md">
                 <CardHeader className="flex flex-col gap-3 pb-6">
                     <div className="flex flex-col">
@@ -126,7 +126,7 @@ export default function RegisterPage() {
                     <Divider />
                     <p className="text-center text-small">
                         Already have an account?{" "}
-                        <Link href="/login" className="text-primary bg-primary px-3 py-1.5 rounded-md">
+                        <Link href="/login" className="text-primary">
                             Sign in
                         </Link>
                     </p>

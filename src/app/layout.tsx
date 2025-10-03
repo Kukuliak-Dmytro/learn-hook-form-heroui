@@ -26,7 +26,7 @@ export default function RootLayout({
   return (
     <html lang="en" className="light" suppressHydrationWarning>
       <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased`}
+        className={`${geistSans.variable} ${geistMono.variable} antialiased min-w-screen min-h-screen flex flex-col items-center justify-center`}
       >
         <Providers>
           {children}
