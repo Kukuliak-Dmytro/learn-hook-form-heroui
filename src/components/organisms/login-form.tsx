@@ -7,9 +7,11 @@ import Link from "next/link";
 import { Divider } from "@heroui/divider";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { useTranslations } from "next-intl";
 import { loginSchema, type ILoginFormData } from "@/schemas/validation";
 
 export const LoginForm = () => {
+    const t = useTranslations('auth.login');
     const {
         register,
         handleSubmit,
@@ -29,9 +31,9 @@ export const LoginForm = () => {
             <Card className="w-full max-w-md">
                 <CardHeader className="flex flex-col gap-3 pb-6">
                     <div className="flex flex-col">
-                        <h1 className="text-2xl font-bold">Welcome Back</h1>
+                        <h1 className="text-2xl font-bold">{t('title')}</h1>
                         <p className="text-small text-default-500">
-                            Sign in to your account to continue
+                            {t('description')}
                         </p>
                     </div>
                 </CardHeader>
@@ -40,8 +42,8 @@ export const LoginForm = () => {
                     <form onSubmit={handleSubmit(handleFormSubmit)} className="flex flex-col gap-4">
                         <Input
                             type="email"
-                            label="Email"
-                            placeholder="Enter your email"
+                            label={t('email')}
+                            placeholder={t('emailPlaceholder')}
                             variant="bordered"
                             isInvalid={!!errors.email}
                             errorMessage={errors.email?.message}
@@ -50,8 +52,8 @@ export const LoginForm = () => {
 
                         <Input
                             type="password"
-                            label="Password"
-                            placeholder="Enter your password"
+                            label={t('password')}
+                            placeholder={t('passwordPlaceholder')}
                             variant="bordered"
                             isInvalid={!!errors.password}
                             errorMessage={errors.password?.message}
@@ -65,7 +67,7 @@ export const LoginForm = () => {
                             isLoading={isSubmitting}
                             className="w-full"
                         >
-                            {isSubmitting ? "Signing in..." : "Sign In"}
+                            {isSubmitting ? t('signingIn') : t('signIn')}
                         </Button>
                     </form>
                 </CardBody>
@@ -73,9 +75,9 @@ export const LoginForm = () => {
                 <CardFooter className="flex flex-col gap-3 pt-6">
                     <Divider />
                     <p className="text-center text-small">
-                        Don&apos;t have an account?{" "}
-                        <Link href="/register" className="text-primary">
-                            Sign up
+                        {t('dontHaveAccount')}
+                        <Link href="/auth/register" className="text-primary">
+                            {t('signUp')}
                         </Link>
                     </p>
                 </CardFooter>

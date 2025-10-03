@@ -7,9 +7,11 @@ import Link from "next/link";
 import { Divider } from "@heroui/divider";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { useTranslations } from "next-intl";
 import { registerSchema, type IRegisterFormData } from "@/schemas/validation";
 
 export const RegisterForm = () => {
+    const t = useTranslations('auth.register');
     const {
         register,
         handleSubmit,
@@ -33,9 +35,9 @@ export const RegisterForm = () => {
             <Card className="w-full max-w-md">
                 <CardHeader className="flex flex-col gap-3 pb-6">
                     <div className="flex flex-col">
-                        <h1 className="text-2xl font-bold">Create Account</h1>
+                        <h1 className="text-2xl font-bold">{t('title')}</h1>
                         <p className="text-small text-default-500">
-                            Join us today and get started
+                            {t('description')}
                         </p>
                     </div>
                 </CardHeader>
@@ -44,8 +46,8 @@ export const RegisterForm = () => {
                     <form onSubmit={handleSubmit(handleFormSubmit)} className="flex flex-col gap-4">
                         <Input
                             type="text"
-                            label="Full Name"
-                            placeholder="Enter your full name"
+                            label={t('name')}
+                            placeholder={t('namePlaceholder')}
                             variant="bordered"
                             isInvalid={!!errors.name}
                             errorMessage={errors.name?.message}
@@ -54,8 +56,8 @@ export const RegisterForm = () => {
 
                         <Input
                             type="email"
-                            label="Email"
-                            placeholder="Enter your email"
+                            label={t('email')}
+                            placeholder={t('emailPlaceholder')}
                             variant="bordered"
                             isInvalid={!!errors.email}
                             errorMessage={errors.email?.message}
@@ -64,8 +66,8 @@ export const RegisterForm = () => {
 
                         <Input
                             type="password"
-                            label="Password"
-                            placeholder="Create a password"
+                            label={t('password')}
+                            placeholder={t('passwordPlaceholder')}
                             variant="bordered"
                             isInvalid={!!errors.password}
                             errorMessage={errors.password?.message}
@@ -74,8 +76,8 @@ export const RegisterForm = () => {
 
                         <Input
                             type="password"
-                            label="Confirm Password"
-                            placeholder="Confirm your password"
+                            label={t('confirmPassword')}
+                            placeholder={t('confirmPasswordPlaceholder')}
                             variant="bordered"
                             isInvalid={!!errors.confirmPassword}
                             errorMessage={errors.confirmPassword?.message}
@@ -89,7 +91,7 @@ export const RegisterForm = () => {
                             isLoading={isSubmitting}
                             className="w-full"
                         >
-                            {isSubmitting ? "Creating Account..." : "Create Account"}
+                            {isSubmitting ? t('creatingAccount') : t('createAccount')}
                         </Button>
                     </form>
                 </CardBody>
@@ -97,9 +99,9 @@ export const RegisterForm = () => {
                 <CardFooter className="flex flex-col gap-3 pt-6">
                     <Divider />
                     <p className="text-center text-small">
-                        Already have an account?{" "}
-                        <Link href="/login" className="text-primary">
-                            Sign in
+                        {t('alreadyHaveAccount')}
+                        <Link href="/auth/login" className="text-primary">
+                            {t('signIn')}
                         </Link>
                     </p>
                 </CardFooter>

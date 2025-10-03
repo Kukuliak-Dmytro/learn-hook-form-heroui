@@ -1,0 +1,58 @@
+{
+    "auth": {
+        "login": {
+            "title": "Вхід",
+            "description": "Увійдіть до свого облікового запису",
+            "email": "Електронна пошта",
+            "emailPlaceholder": "Введіть вашу електронну пошту",
+            "password": "Пароль",
+            "passwordPlaceholder": "Введіть ваш пароль",
+            "login": "Увійти",
+            "signingIn": "Вхід...",
+            "signIn": "Увійти",
+            "dontHaveAccount": "Немає облікового запису?",
+            "signUp": "Зареєструватися"
+        },
+        "register": {
+            "title": "Створити обліковий запис",
+            "description": "Приєднуйтесь до нас сьогодні та почніть",
+            "name": "Повне ім'я",
+            "namePlaceholder": "Введіть ваше повне ім'я",
+            "email": "Електронна пошта",
+            "emailPlaceholder": "Введіть вашу електронну пошту",
+            "password": "Пароль",
+            "passwordPlaceholder": "Створіть пароль",
+            "confirmPassword": "Підтвердіть пароль",
+            "confirmPasswordPlaceholder": "Підтвердіть ваш пароль",
+            "register": "Зареєструватися",
+            "creatingAccount": "Створення облікового запису...",
+            "createAccount": "Створити обліковий запис",
+            "alreadyHaveAccount": "Вже маєте обліковий запис?",
+            "signIn": "Увійти"
+        },
+        "profile": {
+            "title": "Профіль",
+            "description": "Редагуйте свій профіль",
+            "firstName": "Ім'я",
+            "lastName": "Прізвище",
+            "email": "Електронна пошта",
+            "address": "Адреса",
+            "bio": "Біографія",
+            "edit": "Редагувати",
+            "save": "Зберегти"
+        },
+        "form": {
+            "email": "Електронна пошта",
+            "emailPlaceholder": "Введіть вашу електронну пошту",
+            "password": "Пароль",
+            "login": "Увійти",
+            "register": "Зареєструватися",
+            "profile": "Профіль",
+            "passwordPlaceholder": "Введіть ваш пароль",
+            "signingIn": "Вхід...",
+            "signIn": "Увійти",
+            "dontHaveAccount": "Немає облікового запису?",
+            "signUp": "Зареєструватися"
+        }
+    }
+}

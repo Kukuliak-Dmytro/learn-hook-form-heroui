@@ -13,7 +13,7 @@ import { Badge } from "@heroui/badge";
 import { Avatar } from "@heroui/avatar";
 import { Progress } from "@heroui/progress";
 import { Spinner } from "@heroui/spinner";
-import { ThemeSwitcher } from "./components/theme-provider";
+import { ThemeSwitcher } from "@/components/atoms/theme-switcher";
 
 export default function Home() {
   return (

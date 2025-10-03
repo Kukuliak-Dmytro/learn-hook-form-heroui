@@ -1,0 +1,58 @@
+{
+    "auth": {
+        "login": {
+            "title": "Login",
+            "description": "Login to your account",
+            "email": "Email",
+            "emailPlaceholder": "Enter your email",
+            "password": "Password",
+            "passwordPlaceholder": "Enter your password",
+            "login": "Login",
+            "signingIn": "Signing in...",
+            "signIn": "Sign In",
+            "dontHaveAccount": "Don't have an account?",
+            "signUp": "Sign Up"
+        },
+        "register": {
+            "title": "Create Account",
+            "description": "Join us today and get started",
+            "name": "Full Name",
+            "namePlaceholder": "Enter your full name",
+            "email": "Email",
+            "emailPlaceholder": "Enter your email",
+            "password": "Password",
+            "passwordPlaceholder": "Create a password",
+            "confirmPassword": "Confirm Password",
+            "confirmPasswordPlaceholder": "Confirm your password",
+            "register": "Register",
+            "creatingAccount": "Creating Account...",
+            "createAccount": "Create Account",
+            "alreadyHaveAccount": "Already have an account?",
+            "signIn": "Sign in"
+        },
+        "profile": {
+            "title": "Profile",
+            "description": "Edit your profile",
+            "firstName": "First Name",
+            "lastName": "Last Name",
+            "email": "Email",
+            "address": "Address",
+            "bio": "Bio",
+            "edit": "Edit",
+            "save": "Save"
+        },
+        "form": {
+            "email": "Email",
+            "emailPlaceholder": "Enter your email",
+            "password": "Password",
+            "login": "Login",
+            "register": "Register",
+            "profile": "Profile",
+            "passwordPlaceholder": "Enter your password",
+            "signingIn": "Signing in...",
+            "signIn": "Sign In",
+            "dontHaveAccount": "Don't have an account?",
+            "signUp": "Sign Up"
+        }
+    }
+}
