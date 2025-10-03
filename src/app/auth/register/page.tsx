@@ -6,25 +6,19 @@ import { Button } from "@heroui/button";
 import Link from "next/link";
 import { Divider } from "@heroui/divider";
 import { useForm } from "react-hook-form";
-
-interface IRegisterData {
-    name: string;
-    email: string;
-    password: string;
-    confirmPassword: string;
-}
+import { zodResolver } from "@hookform/resolvers/zod";
+import { registerSchema, type RegisterFormData } from "@/schemas/validation";
 
 export default function RegisterPage() {
     const {
         register,
         handleSubmit,
-        watch,
         formState: { errors, isSubmitting },
-    } = useForm<IRegisterData>();
+    } = useForm<RegisterFormData>({
+        resolver: zodResolver(registerSchema),
+    });
 
-    const password = watch("password");
-
-    const onSubmit = async (data: IRegisterData) => {
+    const onSubmit = async (data: RegisterFormData) => {
         // Simulate API call and 
         await new Promise((resolve) => setTimeout(resolve, 1000));
         console.log("Registration attempt:", {
@@ -55,13 +49,7 @@ export default function RegisterPage() {
                             variant="bordered"
                             isInvalid={!!errors.name}
                             errorMessage={errors.name?.message}
-                            {...register("name", {
-                                required: "Name is required",
-                                minLength: {
-                                    value: 2,
-                                    message: "Name must be at least 2 characters",
-                                },
-                            })}
+                            {...register("name")}
                         />
 
                         <Input
@@ -71,13 +59,7 @@ export default function RegisterPage() {
                             variant="bordered"
                             isInvalid={!!errors.email}
                             errorMessage={errors.email?.message}
-                            {...register("email", {
-                                required: "Email is required",
-                                pattern: {
-                                    value: /\S+@\S+\.\S+/,
-                                    message: "Please enter a valid email address",
-                                },
-                            })}
+                            {...register("email")}
                         />
 
                         <Input
@@ -87,13 +69,7 @@ export default function RegisterPage() {
                             variant="bordered"
                             isInvalid={!!errors.password}
                             errorMessage={errors.password?.message}
-                            {...register("password", {
-                                required: "Password is required",
-                                minLength: {
-                                    value: 6,
-                                    message: "Password must be at least 6 characters",
-                                },
-                            })}
+                            {...register("password")}
                         />
 
                         <Input
@@ -103,11 +79,7 @@ export default function RegisterPage() {
                             variant="bordered"
                             isInvalid={!!errors.confirmPassword}
                             errorMessage={errors.confirmPassword?.message}
-                            {...register("confirmPassword", {
-                                required: "Please confirm your password",
-                                validate: (value) =>
-                                    value === password || "Passwords do not match",
-                            })}
+                            {...register("confirmPassword")}
                         />
 
                         <Button

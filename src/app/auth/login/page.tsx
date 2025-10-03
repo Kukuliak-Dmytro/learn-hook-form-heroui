@@ -6,20 +6,19 @@ import { Button } from "@heroui/button";
 import Link from "next/link";
 import { Divider } from "@heroui/divider";
 import { useForm } from "react-hook-form";
-
-interface IFormData {
-    email: string;
-    password: string;
-}
+import { zodResolver } from "@hookform/resolvers/zod";
+import { loginSchema, type LoginFormData } from "@/schemas/validation";
 
 export default function LoginPage() {
     const {
         register,
         handleSubmit,
         formState: { errors, isSubmitting },
-    } = useForm<IFormData>();
+    } = useForm<LoginFormData>({
+        resolver: zodResolver(loginSchema),
+    });
 
-    const onSubmit = async (data: IFormData) => {
+    const onSubmit = async (data: LoginFormData) => {
         // Simulate API call
         await new Promise((resolve) => setTimeout(resolve, 1000));
         console.log("Login attempt:", data);
@@ -46,13 +45,7 @@ export default function LoginPage() {
                             variant="bordered"
                             isInvalid={!!errors.email}
                             errorMessage={errors.email?.message}
-                            {...register("email", {
-                                required: "Email is required",
-                                pattern: {
-                                    value: /\S+@\S+\.\S+/,
-                                    message: "Please enter a valid email address",
-                                },
-                            })}
+                            {...register("email")}
                         />
 
                         <Input
@@ -62,13 +55,7 @@ export default function LoginPage() {
                             variant="bordered"
                             isInvalid={!!errors.password}
                             errorMessage={errors.password?.message}
-                            {...register("password", {
-                                required: "Password is required",
-                                minLength: {
-                                    value: 6,
-                                    message: "Password must be at least 6 characters",
-                                },
-                            })}
+                            {...register("password")}
                         />
 
                         <Button

@@ -4,19 +4,15 @@ import { Card, CardHeader, CardBody } from "@heroui/card";
 import { Input, Textarea } from "@heroui/input";
 import { Button } from "@heroui/react";
 import { useForm, SubmitHandler } from 'react-hook-form'
-
-interface IProfileData {
-    firstName: string;
-    lastName: string;
-    email: string;
-    address: string;
-    bio: string;
-}
+import { zodResolver } from "@hookform/resolvers/zod";
+import { profileSchema, type ProfileFormData } from "@/schemas/validation";
 
 export default function Profile() {
     const [isEditing, setIsEditing] = useState(false)
-    const { register, handleSubmit, formState: { errors } } = useForm<IProfileData>()
-    const onSubmit: SubmitHandler<IProfileData> = (data) => { console.log(data); setIsEditing(false) }
+    const { register, handleSubmit, formState: { errors } } = useForm<ProfileFormData>({
+        resolver: zodResolver(profileSchema),
+    })
+    const onSubmit: SubmitHandler<ProfileFormData> = (data) => { console.log(data); setIsEditing(false) }
     console.log(errors)
     return (
         <Card className="min-w-4xl min-h-2xl">
@@ -30,14 +26,14 @@ export default function Profile() {
                 <form className="grid gap-2" onSubmit={handleSubmit(onSubmit)}>
                     <div className='grid grid-cols-2 gap-2'>
                         <div>
-                            <Input {...register("firstName", { required: 'First name is required!', minLength: { value: 4, message: 'First name must be at least 4 characters' }, maxLength: { value: 255, message: 'First name must be less than 255 characters' } })} variant='bordered' color="primary" placeholder='John' label='First name'></Input>
+                            <Input {...register("firstName")} variant='bordered' color="primary" placeholder='John' label='First name'></Input>
                             <p className="text-red-500 text-xs pl-2">{errors.firstName?.message}</p>
                         </div>
                         <div>
                             <Input {...register("lastName")} variant='bordered' color="primary" placeholder='Doe' label='Last name'></Input>
                             <p className="text-red-500 text-xs pl-2">{errors.lastName?.message}</p>
                         </div>
-                        <div><Input {...register("email", { required: 'Email is required!', pattern: { value: /\S+@\S+\.\S+/, message: 'Please enter a valid email address' } })} variant='bordered' color="primary" placeholder='johndoe@gmail.com' label='Email' type="email"></Input>
+                        <div><Input {...register("email")} variant='bordered' color="primary" placeholder='johndoe@gmail.com' label='Email' type="email"></Input>
                             <p className="text-red-500 text-xs pl-2">{errors.email?.message}</p>
                         </div>
                         <div>
