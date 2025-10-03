@@ -23,6 +23,6 @@ export const profileSchema = z.object({
     bio: z.string().optional(),
 });
 
-export type RegisterFormData = z.infer<typeof registerSchema>;
-export type LoginFormData = z.infer<typeof loginSchema>;
-export type ProfileFormData = z.infer<typeof profileSchema>;
+export type IRegisterFormData = z.infer<typeof registerSchema>;
+export type ILoginFormData = z.infer<typeof loginSchema>;
+export type IProfileFormData = z.infer<typeof profileSchema>;
