@@ -13,6 +13,7 @@
     "@heroui/react": "^2.8.4",
     "@heroui/select": "^2.4.27",
     "@hookform/resolvers": "^5.2.2",
+    "@sentry/nextjs": "^10.17.0",
     "framer-motion": "^12.23.22",
     "next": "15.5.4",
     "next-intl": "^4.3.9",
