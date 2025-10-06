@@ -10,10 +10,17 @@ interface IProvidersProps {
 }
 
 export const Providers = ({ children }: IProvidersProps) => {
+    // Dynamically resolve timezone to avoid ENVIRONMENT_FALLBACK error
+    const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+
     return (
         <HeroUIProvider>
             <ThemeProvider attribute="class" defaultTheme="light" enableSystem>
-                <NextIntlClientProvider locale="ua" messages={uaMessages}>
+                <NextIntlClientProvider
+                    locale="ua"
+                    messages={uaMessages}
+                    timeZone={timeZone}
+                >
                     {children}
                 </NextIntlClientProvider>
             </ThemeProvider>

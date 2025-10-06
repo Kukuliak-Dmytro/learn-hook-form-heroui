@@ -15,4 +15,11 @@ Sentry.init({
 
   // Setting this option to true will print useful information to the console while you're setting up Sentry.
   debug: false,
+
+  // Release and environment configuration for better debugging
+  release: process.env.SENTRY_RELEASE || process.env.VERCEL_GIT_COMMIT_SHA || 'development',
+  environment: process.env.NODE_ENV || 'development',
+
+  // Enable source maps for better stack traces
+  attachStacktrace: true,
 });
