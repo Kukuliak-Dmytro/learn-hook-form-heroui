@@ -2,27 +2,46 @@ import { type NextRequest } from 'next/server'
 import { updateSession } from '@/utils/supabase/middleware'
 import createIntlMiddleware from 'next-intl/middleware'
 import { routing } from './i18n/routing'
+import * as Sentry from '@sentry/nextjs'
 
 const intlMiddleware = createIntlMiddleware(routing)
 
 export async function middleware(request: NextRequest) {
-    // First, handle internationalization
-    const intlResponse = intlMiddleware(request)
+    try {
+        // First, handle internationalization
+        const intlResponse = intlMiddleware(request)
 
-    // If intl middleware wants to redirect, respect it
-    if (intlResponse.status === 307 || intlResponse.status === 308) {
-        return intlResponse
-    }
+        // If intl middleware wants to redirect, respect it
+        if (intlResponse.status === 307 || intlResponse.status === 308) {
+            return intlResponse
+        }
 
-    // Then, handle Supabase authentication
-    const authResponse = await updateSession(request, intlResponse)
+        // Then, handle Supabase authentication
+        const authResponse = await updateSession(request, intlResponse)
 
-    // If auth middleware wants to redirect, respect it
-    if (authResponse.status === 307 || authResponse.status === 308) {
+        // If auth middleware wants to redirect, respect it
+        if (authResponse.status === 307 || authResponse.status === 308) {
+            return authResponse
+        }
+
         return authResponse
-    }
+    } catch (error) {
+        // Track middleware errors
+        Sentry.captureException(error, {
+            tags: {
+                operation: 'middleware',
+                path: request.nextUrl.pathname,
+            },
+            extra: {
+                url: request.url,
+                method: request.method,
+                userAgent: request.headers.get('user-agent'),
+            },
+        })
 
-    return authResponse
+        // Re-throw to let Next.js handle the error
+        throw error
+    }
 }
 
 export const config = {

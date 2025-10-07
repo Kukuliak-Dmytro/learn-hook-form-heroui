@@ -1,5 +1,6 @@
 import { createClient } from '@/utils/supabase/server'
 import { type IProfile, profileTableSchema } from '@/types/profile'
+import * as Sentry from '@sentry/nextjs'
 
 /**
  * Server-side profile service for data fetching
@@ -31,27 +32,66 @@ export const profileService = {
      * @throws Error if user is not authenticated
      */
     async getProfile(): Promise<IProfile> {
-        // Server-side Supabase client with cookie-based auth
-        const supabase = await createClient()
-        const { data: { user } } = await supabase.auth.getUser()
+        try {
+            // Server-side Supabase client with cookie-based auth
+            const supabase = await createClient()
+            const { data: { user } } = await supabase.auth.getUser()
 
-        if (!user) {
-            throw new Error('User not authenticated')
-        }
+            if (!user) {
+                const error = new Error('User not authenticated')
+                Sentry.captureException(error, {
+                    tags: {
+                        operation: 'getProfile',
+                        context: 'server',
+                    },
+                })
+                throw error
+            }
 
-        // Fetch profile data from database
-        const { data, error } = await supabase
-            .from('profiles')
-            .select('*')
-            .eq('id', user.id)
-            .single()
+            // Fetch profile data from database
+            const { data, error } = await supabase
+                .from('profiles')
+                .select('*')
+                .eq('id', user.id)
+                .single()
 
-        if (error) {
+            if (error) {
+                Sentry.captureException(error, {
+                    tags: {
+                        operation: 'getProfile',
+                        context: 'server',
+                        userId: user.id,
+                    },
+                })
+                throw error
+            }
+
+            // Validate data structure to ensure type safety
+            // This prevents runtime errors from malformed data
+            const profile = profileTableSchema.parse(data)
+
+            // Track successful profile fetch
+            Sentry.addBreadcrumb({
+                message: 'Profile data fetched successfully',
+                category: 'profile',
+                level: 'info',
+                data: {
+                    userId: user.id,
+                },
+            })
+
+            return profile
+        } catch (error) {
+            // Re-throw after logging to Sentry
+            if (error instanceof Error && error.message !== 'User not authenticated') {
+                Sentry.captureException(error, {
+                    tags: {
+                        operation: 'getProfile',
+                        context: 'server',
+                    },
+                })
+            }
             throw error
         }
-
-        // Validate data structure to ensure type safety
-        // This prevents runtime errors from malformed data
-        return profileTableSchema.parse(data)
     }
 }

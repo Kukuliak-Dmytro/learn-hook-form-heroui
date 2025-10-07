@@ -1,5 +1,6 @@
 import { createClient } from '@/utils/supabase/client'
 import { type IProfileFormData, type IProfile, profileTableSchema } from '@/types/profile'
+import * as Sentry from '@sentry/nextjs'
 
 /**
  * Client-side profile service for mutations
@@ -36,36 +37,82 @@ export const profileClientService = {
      * @throws Error if update fails or user not authenticated
      */
     async updateProfile(profileData: IProfileFormData): Promise<IProfile> {
-        // Client-side Supabase client with session-based auth
-        const supabase = createClient()
-        const { data: { user } } = await supabase.auth.getUser()
+        try {
+            // Client-side Supabase client with session-based auth
+            const supabase = createClient()
+            const { data: { user } } = await supabase.auth.getUser()
 
-        if (!user) {
-            throw new Error('User not authenticated')
-        }
+            if (!user) {
+                const error = new Error('User not authenticated')
+                Sentry.captureException(error, {
+                    tags: {
+                        operation: 'updateProfile',
+                        context: 'client',
+                    },
+                })
+                throw error
+            }
 
-        // Update profile with form data
-        // Note: We transform camelCase form data to snake_case database fields
-        const { data, error } = await supabase
-            .from('profiles')
-            .update({
-                first_name: profileData.firstName,
-                last_name: profileData.lastName,
-                email: profileData.email,
-                address: profileData.address,
-                bio: profileData.bio,
-                updated_at: new Date().toISOString()
+            // Update profile with form data
+            // Note: We transform camelCase form data to snake_case database fields
+            const { data, error } = await supabase
+                .from('profiles')
+                .update({
+                    first_name: profileData.firstName,
+                    last_name: profileData.lastName,
+                    email: profileData.email,
+                    address: profileData.address,
+                    bio: profileData.bio,
+                    updated_at: new Date().toISOString()
+                })
+                .eq('id', user.id)
+                .select()
+                .single()
+
+            if (error) {
+                Sentry.captureException(error, {
+                    tags: {
+                        operation: 'updateProfile',
+                        context: 'client',
+                        userId: user.id,
+                    },
+                    extra: {
+                        profileData: {
+                            firstName: profileData.firstName,
+                            lastName: profileData.lastName,
+                            email: profileData.email,
+                        },
+                    },
+                })
+                throw error
+            }
+
+            // Validate response data for type safety
+            const updatedProfile = profileTableSchema.parse(data)
+
+            // Track successful profile update
+            Sentry.addBreadcrumb({
+                message: 'Profile updated successfully',
+                category: 'profile',
+                level: 'info',
+                data: {
+                    userId: user.id,
+                },
             })
-            .eq('id', user.id)
-            .select()
-            .single()
 
-        if (error) {
+            return updatedProfile
+        } catch (error) {
+            // Re-throw after logging to Sentry
+            if (error instanceof Error && error.message !== 'User not authenticated') {
+                Sentry.captureException(error, {
+                    tags: {
+                        operation: 'updateProfile',
+                        context: 'client',
+                    },
+                })
+            }
             throw error
         }
-
-        // Validate response data for type safety
-        return profileTableSchema.parse(data)
     },
 
     /**
@@ -80,32 +127,78 @@ export const profileClientService = {
      * @returns Promise<IProfile> - Created profile data
      */
     async createProfile(profileData: Partial<IProfileFormData>): Promise<IProfile> {
-        const supabase = createClient()
-        const { data: { user } } = await supabase.auth.getUser()
+        try {
+            const supabase = createClient()
+            const { data: { user } } = await supabase.auth.getUser()
 
-        if (!user) {
-            throw new Error('User not authenticated')
-        }
+            if (!user) {
+                const error = new Error('User not authenticated')
+                Sentry.captureException(error, {
+                    tags: {
+                        operation: 'createProfile',
+                        context: 'client',
+                    },
+                })
+                throw error
+            }
 
-        // Create new profile with user ID and form data
-        const { data, error } = await supabase
-            .from('profiles')
-            .insert({
-                id: user.id,
-                first_name: profileData.firstName || '',
-                last_name: profileData.lastName || '',
-                email: user.email || '', // Use auth email as fallback
-                address: profileData.address || '',
-                bio: profileData.bio || ''
+            // Create new profile with user ID and form data
+            const { data, error } = await supabase
+                .from('profiles')
+                .insert({
+                    id: user.id,
+                    first_name: profileData.firstName || '',
+                    last_name: profileData.lastName || '',
+                    email: user.email || '', // Use auth email as fallback
+                    address: profileData.address || '',
+                    bio: profileData.bio || ''
+                })
+                .select()
+                .single()
+
+            if (error) {
+                Sentry.captureException(error, {
+                    tags: {
+                        operation: 'createProfile',
+                        context: 'client',
+                        userId: user.id,
+                    },
+                    extra: {
+                        profileData: {
+                            firstName: profileData.firstName,
+                            lastName: profileData.lastName,
+                            email: user.email,
+                        },
+                    },
+                })
+                throw error
+            }
+
+            // Validate response data for type safety
+            const newProfile = profileTableSchema.parse(data)
+
+            // Track successful profile creation
+            Sentry.addBreadcrumb({
+                message: 'Profile created successfully',
+                category: 'profile',
+                level: 'info',
+                data: {
+                    userId: user.id,
+                },
             })
-            .select()
-            .single()
 
-        if (error) {
+            return newProfile
+        } catch (error) {
+            // Re-throw after logging to Sentry
+            if (error instanceof Error && error.message !== 'User not authenticated') {
+                Sentry.captureException(error, {
+                    tags: {
+                        operation: 'createProfile',
+                        context: 'client',
+                    },
+                })
+            }
             throw error
         }
-
-        // Validate response data for type safety
-        return profileTableSchema.parse(data)
     }
 }

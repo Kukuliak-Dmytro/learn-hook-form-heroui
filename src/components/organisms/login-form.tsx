@@ -14,6 +14,7 @@ import { useRouter } from "@/i18n/navigation";
 import { useErrorTranslator } from "@/utils/errorTranslator";
 import { createValidationSchemas } from "@/utils/validation";
 import { type ILoginFormData } from "@/types";
+import * as Sentry from '@sentry/nextjs';
 
 export const LoginForm = () => {
     const t = useTranslations('auth.login');
@@ -44,6 +45,19 @@ export const LoginForm = () => {
             if (error) {
                 const translatedError = translateError(error);
                 setError('root', { message: translatedError });
+
+                // Track login failure in Sentry
+                Sentry.captureException(error, {
+                    tags: {
+                        operation: 'login',
+                        formType: 'login',
+                    },
+                    extra: {
+                        email: data.email,
+                        errorMessage: error.message,
+                    },
+                });
+
                 trackEvent('Login Failed', {
                     email: data.email,
                     error: error.message,
@@ -63,6 +77,18 @@ export const LoginForm = () => {
             // Redirect to profile page
             router.push('/profile');
         } catch (error) {
+            // Track login failure in Sentry
+            Sentry.captureException(error, {
+                tags: {
+                    operation: 'login',
+                    formType: 'login',
+                },
+                extra: {
+                    email: data.email,
+                    errorMessage: error instanceof Error ? error.message : 'Unknown error',
+                },
+            });
+
             // Track login failure
             trackEvent('Login Failed', {
                 email: data.email,
