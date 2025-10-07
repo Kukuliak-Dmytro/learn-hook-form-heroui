@@ -1,8 +1,39 @@
-import createMiddleware from 'next-intl/middleware';
-import { routing } from './i18n/routing';
+import { type NextRequest } from 'next/server'
+import { updateSession } from '@/utils/supabase/middleware'
+import createIntlMiddleware from 'next-intl/middleware'
+import { routing } from './i18n/routing'
 
-export default createMiddleware(routing);
+const intlMiddleware = createIntlMiddleware(routing)
+
+export async function middleware(request: NextRequest) {
+    // First, handle internationalization
+    const intlResponse = intlMiddleware(request)
+
+    // If intl middleware wants to redirect, respect it
+    if (intlResponse.status === 307 || intlResponse.status === 308) {
+        return intlResponse
+    }
+
+    // Then, handle Supabase authentication
+    const authResponse = await updateSession(request, intlResponse)
+
+    // If auth middleware wants to redirect, respect it
+    if (authResponse.status === 307 || authResponse.status === 308) {
+        return authResponse
+    }
+
+    return authResponse
+}
 
 export const config = {
-    matcher: '/((?!api|trpc|_next|_vercel|.*\\..*).*)'
+    matcher: [
+        /*
+         * Match all request paths except for the ones starting with:
+         * - _next/static (static files)
+         * - _next/image (image optimization files)
+         * - favicon.ico (favicon file)
+         * Feel free to modify this pattern to include more paths.
+         */
+        '/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)',
+    ],
 }

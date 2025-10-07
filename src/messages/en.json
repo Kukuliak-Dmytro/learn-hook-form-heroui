@@ -60,6 +60,27 @@
             "signIn": "Sign In",
             "dontHaveAccount": "Don't have an account?",
             "signUp": "Sign Up"
+        },
+        "errors": {
+            "invalidCredentials": "Invalid login credentials",
+            "emailAlreadyRegistered": "This email is already registered",
+            "weakPassword": "Password is too weak",
+            "invalidEmail": "Please enter a valid email address",
+            "userNotFound": "No account found with this email",
+            "tooManyRequests": "Too many attempts. Please try again later",
+            "networkError": "Network error. Please check your connection",
+            "unexpectedError": "An unexpected error occurred. Please try again"
+        },
+        "validation": {
+            "required": "This field is required",
+            "minLength": "Must be at least {min} characters",
+            "maxLength": "Must be less than {max} characters",
+            "email": "Please enter a valid email address",
+            "passwordMismatch": "Passwords do not match",
+            "nameMinLength": "Name must be at least 2 characters",
+            "passwordMinLength": "Password must be at least 6 characters",
+            "firstNameMinLength": "First name must be at least 4 characters",
+            "firstNameMaxLength": "First name must be less than 255 characters"
         }
     }
 }

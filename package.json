@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "next dev",
+    "dev": "next dev --turbopack",
     "build": "next build",
     "build:sentry": "SENTRY_WIZARD_SKIP_AUTH=1 next build",
     "start": "next start",
@@ -15,6 +15,7 @@
     "@heroui/select": "^2.4.27",
     "@hookform/resolvers": "^5.2.2",
     "@sentry/nextjs": "^10.17.0",
+    "@supabase/ssr": "^0.7.0",
     "framer-motion": "^12.23.22",
     "mixpanel": "^0.18.1",
     "mixpanel-browser": "^2.71.0",

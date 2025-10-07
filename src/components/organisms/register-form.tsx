@@ -8,26 +8,41 @@ import { Divider } from "@heroui/divider";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useTranslations } from "next-intl";
-import { registerSchema, type IRegisterFormData } from "@/schemas/validation";
+import { authService } from "@/services/auth";
+import { useRouter } from "@/i18n/navigation";
+import { useErrorTranslator } from "@/utils/errorTranslator";
+import { createValidationSchemas, type IRegisterFormData } from "@/utils/validation";
 
 export const RegisterForm = () => {
     const t = useTranslations('auth.register');
+    const tValidation = useTranslations('auth.validation');
+    const router = useRouter();
+    const { translateError } = useErrorTranslator();
+    const { registerSchema } = createValidationSchemas(tValidation);
     const {
         register,
         handleSubmit,
         formState: { errors, isSubmitting },
+        setError,
     } = useForm<IRegisterFormData>({
         resolver: zodResolver(registerSchema),
     });
 
     const handleFormSubmit = async (data: IRegisterFormData) => {
-        // Simulate API call and 
-        await new Promise((resolve) => setTimeout(resolve, 1000));
-        console.log("Registration attempt:", {
-            name: data.name,
-            email: data.email,
-            password: data.password,
-        });
+        try {
+            const { error } = await authService.signUp(data.email, data.password);
+
+            if (error) {
+                const translatedError = translateError(error);
+                setError('root', { message: translatedError });
+                return;
+            }
+
+            // Registration successful - redirect to home
+            router.push('/');
+        } catch {
+            setError('root', { message: translateError({ message: 'An unexpected error occurred' }) });
+        }
     };
 
     return (
@@ -83,6 +98,12 @@ export const RegisterForm = () => {
                             errorMessage={errors.confirmPassword?.message}
                             {...register("confirmPassword")}
                         />
+
+                        {errors.root && (
+                            <div className="text-danger text-sm text-center">
+                                {errors.root.message}
+                            </div>
+                        )}
 
                         <Button
                             type="submit"

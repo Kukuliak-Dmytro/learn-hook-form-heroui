@@ -8,15 +8,23 @@ import { Divider } from "@heroui/divider";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useTranslations } from "next-intl";
-import { loginSchema, type ILoginFormData } from "@/schemas/validation";
 import { trackEvent } from "@/lib/mixpanelCLient";
+import { authService } from "@/services/auth";
+import { useRouter } from "@/i18n/navigation";
+import { useErrorTranslator } from "@/utils/errorTranslator";
+import { createValidationSchemas, type ILoginFormData } from "@/utils/validation";
 
 export const LoginForm = () => {
     const t = useTranslations('auth.login');
+    const tValidation = useTranslations('auth.validation');
+    const router = useRouter();
+    const { translateError } = useErrorTranslator();
+    const { loginSchema } = createValidationSchemas(tValidation);
     const {
         register,
         handleSubmit,
         formState: { errors, isSubmitting },
+        setError,
     } = useForm<ILoginFormData>({
         resolver: zodResolver(loginSchema),
     });
@@ -30,8 +38,19 @@ export const LoginForm = () => {
         });
 
         try {
-            // Simulate API call
-            await new Promise((resolve) => setTimeout(resolve, 1000));
+            const { error } = await authService.signIn(data.email, data.password);
+
+            if (error) {
+                const translatedError = translateError(error);
+                setError('root', { message: translatedError });
+                trackEvent('Login Failed', {
+                    email: data.email,
+                    error: error.message,
+                    timestamp: new Date().toISOString(),
+                    formType: 'login'
+                });
+                return;
+            }
 
             // Track successful login
             trackEvent('Login Success', {
@@ -40,7 +59,8 @@ export const LoginForm = () => {
                 formType: 'login'
             });
 
-            console.log("Login attempt:", data);
+            // Redirect to profile page
+            router.push('/profile');
         } catch (error) {
             // Track login failure
             trackEvent('Login Failed', {
@@ -49,7 +69,7 @@ export const LoginForm = () => {
                 timestamp: new Date().toISOString(),
                 formType: 'login'
             });
-            throw error;
+            setError('root', { message: translateError({ message: 'An unexpected error occurred' }) });
         }
     };
 
@@ -86,6 +106,12 @@ export const LoginForm = () => {
                             errorMessage={errors.password?.message}
                             {...register("password")}
                         />
+
+                        {errors.root && (
+                            <div className="text-danger text-sm text-center">
+                                {errors.root.message}
+                            </div>
+                        )}
 
                         <Button
                             type="submit"
