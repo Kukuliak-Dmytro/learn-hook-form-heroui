@@ -8,11 +8,13 @@ import { Divider } from "@heroui/divider";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useTranslations } from "next-intl";
+import { trackEvent } from "@/lib/mixpanelCLient";
 import { authService } from "@/services/auth";
 import { useRouter } from "@/i18n/navigation";
 import { useErrorTranslator } from "@/utils/errorTranslator";
 import { createValidationSchemas } from "@/utils/validation";
 import { type IRegisterFormData } from "@/types";
+import * as Sentry from '@sentry/nextjs';
 
 export const RegisterForm = () => {
     const t = useTranslations('auth.register');
@@ -30,18 +32,79 @@ export const RegisterForm = () => {
     });
 
     const handleFormSubmit = async (data: IRegisterFormData) => {
+        // Track registration attempt
+        trackEvent('Registration Attempt', {
+            email: data.email,
+            name: data.name,
+            timestamp: new Date().toISOString(),
+            formType: 'registration'
+        });
+
         try {
             const { error } = await authService.signUp(data.email, data.password);
 
             if (error) {
                 const translatedError = translateError(error);
                 setError('root', { message: translatedError });
+
+                // Track registration failure in Sentry
+                Sentry.captureException(error, {
+                    tags: {
+                        operation: 'registration',
+                        formType: 'registration',
+                    },
+                    extra: {
+                        email: data.email,
+                        name: data.name,
+                        errorMessage: error.message,
+                    },
+                });
+
+                // Track registration failure
+                trackEvent('Registration Failed', {
+                    email: data.email,
+                    name: data.name,
+                    error: error.message,
+                    timestamp: new Date().toISOString(),
+                    formType: 'registration'
+                });
                 return;
             }
 
+            // Track successful registration
+            trackEvent('User Registration', {
+                email: data.email,
+                name: data.name,
+                timestamp: new Date().toISOString(),
+                registration_method: 'email',
+                user_agent: navigator.userAgent,
+                referrer: document.referrer
+            });
+
             // Registration successful - redirect to home
             router.push('/');
-        } catch {
+        } catch (error) {
+            // Track registration failure in Sentry
+            Sentry.captureException(error, {
+                tags: {
+                    operation: 'registration',
+                    formType: 'registration',
+                },
+                extra: {
+                    email: data.email,
+                    name: data.name,
+                    errorMessage: error instanceof Error ? error.message : 'Unknown error',
+                },
+            });
+
+            // Track registration failure
+            trackEvent('Registration Failed', {
+                email: data.email,
+                name: data.name,
+                error: error instanceof Error ? error.message : 'Unknown error',
+                timestamp: new Date().toISOString(),
+                formType: 'registration'
+            });
             setError('root', { message: translateError({ message: 'An unexpected error occurred' }) });
         }
     };

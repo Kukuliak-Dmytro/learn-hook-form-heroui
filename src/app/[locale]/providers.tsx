@@ -3,9 +3,8 @@
 import { HeroUIProvider } from '@heroui/react';
 import { ThemeProvider } from "next-themes";
 import { NextIntlClientProvider } from 'next-intl';
-import { initMixpanel, trackEvent } from '@/lib/mixpanelCLient';
 import { MixpanelTracker } from '@/components/templates/mixpanel-tracker';
-import { useEffect, Suspense } from 'react';
+import { Suspense } from 'react';
 
 interface IProvidersProps {
     children: React.ReactNode;
@@ -18,17 +17,7 @@ interface IProvidersProps {
 export const Providers = ({ children, params, messages }: IProvidersProps) => {
     // Dynamically resolve timezone to avoid ENVIRONMENT_FALLBACK error
     const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
-    useEffect(() => {
-        const success = initMixpanel(); // Initialize Mixpanel
-        if (success) {
-            // Track app initialization
-            trackEvent('App Initialized', {
-                timestamp: new Date().toISOString(),
-                userAgent: navigator.userAgent,
-                url: window.location.href
-            });
-        }
-    }, []);
+
     return (
         <ThemeProvider attribute="class" defaultTheme="light" enableSystem>
             <HeroUIProvider>

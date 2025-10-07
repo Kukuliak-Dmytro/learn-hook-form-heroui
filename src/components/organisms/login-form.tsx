@@ -8,7 +8,7 @@ import { Divider } from "@heroui/divider";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useTranslations } from "next-intl";
-import { trackEvent } from "@/lib/mixpanelCLient";
+import { trackEvent, identifyUser, getSessionId } from "@/lib/mixpanelCLient";
 import { authService } from "@/services/auth";
 import { useRouter } from "@/i18n/navigation";
 import { useErrorTranslator } from "@/utils/errorTranslator";
@@ -71,7 +71,17 @@ export const LoginForm = () => {
             trackEvent('Login Success', {
                 email: data.email,
                 timestamp: new Date().toISOString(),
-                formType: 'login'
+                formType: 'login',
+                login_method: 'email',
+                user_agent: navigator.userAgent,
+                session_id: getSessionId()
+            });
+
+            // Identify user in Mixpanel
+            identifyUser(data.email, {
+                email: data.email,
+                last_login: new Date().toISOString(),
+                login_method: 'email'
             });
 
             // Redirect to profile page

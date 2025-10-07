@@ -3,6 +3,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import '../globals.css'
 import { Providers } from "@/app/[locale]/providers";
 import { Header } from "@/components/organisms/header";
+import { MixpanelInitializer } from "@/components/templates/mixpanel-initializer";
 import { hasLocale } from "next-intl";
 import { notFound } from "next/navigation";
 import { routing } from "@/i18n/routing";
@@ -44,6 +45,7 @@ export default async function RootLayout({ children, params }: IRootLayoutProps)
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased min-h-screen bg-background text-foreground`}
       >
+        <MixpanelInitializer />
         <Providers params={{ locale: locale }} messages={messages}>
           <Header />
           <main className="flex-1">

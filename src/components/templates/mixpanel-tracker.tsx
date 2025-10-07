@@ -9,7 +9,9 @@ export function MixpanelTracker() {
     const searchParams = useSearchParams();
 
     useEffect(() => {
-        // Track initial page load
+        // Note: We're keeping manual page view tracking for enhanced properties
+        // Autocapture will also track page views, but with basic properties
+        // Our manual tracking adds additional context like search params, auth status, etc.
         const url = pathname + (searchParams?.toString() ? `?${searchParams.toString()}` : '');
         trackPageView(url);
     }, [pathname, searchParams]);

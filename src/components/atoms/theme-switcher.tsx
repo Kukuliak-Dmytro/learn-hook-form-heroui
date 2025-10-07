@@ -3,6 +3,7 @@
 import { useTheme } from "next-themes";
 import { useEffect, useState } from "react";
 import { Button } from "@heroui/button";
+import { trackEvent } from "@/lib/mixpanelCLient";
 
 // Sun Icon Component
 const SunIcon = ({ className }: { className?: string }) => (
@@ -37,12 +38,36 @@ export const ThemeSwitcher = () => {
 
     useEffect(() => {
         setIsMounted(true);
-    }, []);
+
+        // Track theme preference loaded
+        trackEvent('Theme Preference Loaded', {
+            theme: theme || 'system',
+            timestamp: new Date().toISOString(),
+            source: 'system'
+        });
+    }, [theme]);
 
     if (!isMounted) return null;
 
-    const handleLightMode = () => setTheme('light');
-    const handleDarkMode = () => setTheme('dark');
+    const handleLightMode = () => {
+        trackEvent('Theme Changed', {
+            previous_theme: theme || 'system',
+            new_theme: 'light',
+            timestamp: new Date().toISOString(),
+            change_location: window.location.pathname
+        });
+        setTheme('light');
+    };
+
+    const handleDarkMode = () => {
+        trackEvent('Theme Changed', {
+            previous_theme: theme || 'system',
+            new_theme: 'dark',
+            timestamp: new Date().toISOString(),
+            change_location: window.location.pathname
+        });
+        setTheme('dark');
+    };
 
     return (
         <div className="flex gap-2">

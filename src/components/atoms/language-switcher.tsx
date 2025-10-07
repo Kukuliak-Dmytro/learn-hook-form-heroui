@@ -4,6 +4,7 @@ import { useLocale } from 'next-intl';
 import { Button } from '@heroui/button';
 import { useEffect, useState } from 'react';
 import { useRouter, usePathname } from '@/i18n/navigation';
+import { trackEvent } from '@/lib/mixpanelCLient';
 
 export const LanguageSwitcher = () => {
     const locale = useLocale();
@@ -13,9 +14,27 @@ export const LanguageSwitcher = () => {
 
     useEffect(() => {
         setIsMounted(true);
-    }, []);
+
+        // Track language preference loaded
+        const storedLocale = localStorage.getItem('preferred-locale');
+        const currentLocale = storedLocale || locale;
+
+        trackEvent('Language Preference Loaded', {
+            language: currentLocale,
+            timestamp: new Date().toISOString(),
+            source: storedLocale ? 'localStorage' : 'default'
+        });
+    }, [locale]);
 
     const handleLanguageChange = (newLocale: string) => {
+        // Track language change
+        trackEvent('Language Changed', {
+            previous_language: locale,
+            new_language: newLocale,
+            timestamp: new Date().toISOString(),
+            change_location: pathname
+        });
+
         // Store the locale preference in localStorage
         localStorage.setItem('preferred-locale', newLocale);
         // Navigate to the same page with the new locale

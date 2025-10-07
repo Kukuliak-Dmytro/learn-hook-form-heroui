@@ -6,6 +6,7 @@ import { Button } from "@heroui/react";
 import { useForm, SubmitHandler } from 'react-hook-form';
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useTranslations } from 'next-intl';
+import { trackEvent, clearUser, endSession } from "@/lib/mixpanelCLient";
 import { authService } from "@/services/auth";
 import { profileClientService } from "@/lib/profile-client";
 import { useRouter } from "@/i18n/navigation";
@@ -56,7 +57,7 @@ export const ProfileFormClient = ({ initialData }: ProfileFormClientProps) => {
     // React Hook Form setup with pre-loaded data
     // WHY DEFAULT VALUES: Pre-populate form with server data
     // This eliminates the need for loading states on initial render
-    const { register, handleSubmit, formState: { errors }, setValue, setError } = useForm<IProfileFormData>({
+    const { register, handleSubmit, formState: { errors }, setError } = useForm<IProfileFormData>({
         resolver: zodResolver(profileSchema),
         defaultValues: {
             firstName: initialData.first_name,
@@ -77,10 +78,37 @@ export const ProfileFormClient = ({ initialData }: ProfileFormClientProps) => {
      * - Works with react-hook-form validation
      */
     const handleFormSubmit: SubmitHandler<IProfileFormData> = async (data) => {
+        // Track profile update attempt
+        trackEvent('Profile Update Attempt', {
+            email: initialData.email,
+            timestamp: new Date().toISOString(),
+            update_method: 'form'
+        });
+
         try {
             await profileClientService.updateProfile(data);
+
+            // Track successful profile update
+            const updatedFields = Object.keys(data).filter(key =>
+                data[key as keyof IProfileFormData] !== initialData[key as keyof IProfile]
+            );
+
+            trackEvent('Profile Updated', {
+                email: initialData.email,
+                updated_fields: updatedFields,
+                timestamp: new Date().toISOString(),
+                update_method: 'form'
+            });
+
             setIsEditing(false); // Exit edit mode on success
         } catch (error) {
+            // Track profile update failure
+            trackEvent('Profile Update Failed', {
+                email: initialData.email,
+                error_message: error instanceof Error ? error.message : 'Unknown error',
+                timestamp: new Date().toISOString()
+            });
+
             setError('root', { message: translateError(error as { message: string }) });
         }
     };
@@ -97,6 +125,17 @@ export const ProfileFormClient = ({ initialData }: ProfileFormClientProps) => {
      * - Redirect happens after logout completes
      */
     const handleLogout = async () => {
+        // Track logout event
+        trackEvent('User Logout', {
+            email: initialData.email,
+            timestamp: new Date().toISOString(),
+            logout_method: 'manual'
+        });
+
+        // End session and clear user identification in Mixpanel
+        endSession();
+        clearUser();
+
         await authService.signOut();
         router.push('/auth/login');
     };
