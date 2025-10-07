@@ -1,4 +1,11 @@
 {
+    "home": {
+        "title": "Welcome",
+        "getStarted": "Get Started",
+        "description": "Welcome to our application. Please sign in or create an account to continue.",
+        "signIn": "Sign In",
+        "createAccount": "Create Account"
+    },
     "auth": {
         "login": {
             "title": "Login",

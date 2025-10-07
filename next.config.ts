@@ -18,6 +18,42 @@ const nextConfig: NextConfig = {
       },
     ],
   },
+  webpack: (config, { isServer }) => {
+    // Fix for HeroUI animation chunks
+    if (!isServer) {
+      config.resolve.fallback = {
+        ...config.resolve.fallback,
+        fs: false,
+        net: false,
+        tls: false,
+      };
+    }
+
+    // Optimize chunk splitting for HeroUI
+    config.optimization.splitChunks = {
+      ...config.optimization.splitChunks,
+      cacheGroups: {
+        ...config.optimization.splitChunks.cacheGroups,
+        heroui: {
+          test: /[\\/]node_modules[\\/]@heroui[\\/]/,
+          name: 'heroui',
+          chunks: 'all',
+          priority: 10,
+        },
+        framerMotion: {
+          test: /[\\/]node_modules[\\/]framer-motion[\\/]/,
+          name: 'framer-motion',
+          chunks: 'all',
+          priority: 10,
+        },
+      },
+    };
+
+    return config;
+  },
+  experimental: {
+    optimizePackageImports: ['@heroui/react', 'framer-motion'],
+  },
 };
 
 const withNextIntl = createNextIntlPlugin();

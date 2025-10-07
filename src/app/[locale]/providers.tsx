@@ -3,16 +3,19 @@
 import { HeroUIProvider } from '@heroui/react';
 import { ThemeProvider } from "next-themes";
 import { NextIntlClientProvider } from 'next-intl';
-import uaMessages from '../../../messages/ua.json';
 import { initMixpanel, trackEvent } from '@/lib/mixpanelCLient';
-import { MixpanelTracker } from './mixpanel-tracker';
+import { MixpanelTracker } from '@/components/templates/mixpanel-tracker';
 import { useEffect, Suspense } from 'react';
 
 interface IProvidersProps {
     children: React.ReactNode;
+    params: {
+        locale: string;
+    };
+    messages: Record<string, unknown>;
 }
 
-export const Providers = ({ children }: IProvidersProps) => {
+export const Providers = ({ children, params, messages }: IProvidersProps) => {
     // Dynamically resolve timezone to avoid ENVIRONMENT_FALLBACK error
     const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
     useEffect(() => {
@@ -30,11 +33,11 @@ export const Providers = ({ children }: IProvidersProps) => {
         <HeroUIProvider>
             <ThemeProvider attribute="class" defaultTheme="light" enableSystem>
                 <NextIntlClientProvider
-                    locale="ua"
-                    messages={uaMessages}
+                    locale={params.locale}
+                    messages={messages}
                     timeZone={timeZone}
                 >
-                    <Suspense fallback={null}>
+                    <Suspense fallback={<div className="flex justify-center items-center h-screen"><div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div></div>}>
                         <MixpanelTracker />
                     </Suspense>
                     {children}
