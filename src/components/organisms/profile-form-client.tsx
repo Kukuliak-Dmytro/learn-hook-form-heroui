@@ -1,5 +1,5 @@
 "use client";
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { Card, CardHeader, CardBody } from "@heroui/card";
 import { Input, Textarea } from "@heroui/input";
 import { Button } from "@heroui/react";
@@ -7,63 +7,99 @@ import { useForm, SubmitHandler } from 'react-hook-form';
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useTranslations } from 'next-intl';
 import { authService } from "@/services/auth";
-import { profileService } from "@/services/profile";
+import { profileClientService } from "@/lib/profile-client";
 import { useRouter } from "@/i18n/navigation";
 import { createValidationSchemas } from "@/utils/validation";
-import { type IProfileFormData } from "@/types";
+import { type IProfileFormData, type IProfile } from "@/types";
 import { useErrorTranslator } from "@/utils/errorTranslator";
-export const ProfileForm = () => {
+
+/**
+ * Props for the client-side profile form component
+ */
+interface ProfileFormClientProps {
+    initialData: IProfile; // Pre-loaded data from server component
+}
+
+/**
+ * Client-side profile form component
+ * 
+ * WHY THIS IS A CLIENT COMPONENT:
+ * - Handles form state and user interactions
+ * - Uses react-hook-form for form management
+ * - Makes API calls on form submission
+ * - Provides real-time validation feedback
+ * 
+ * ARCHITECTURAL PATTERN:
+ * This follows the "Server for data, Client for interactions" pattern:
+ * - Receives pre-loaded data from server component
+ * - Handles all user interactions (typing, clicking, submitting)
+ * - Makes client-side API calls for updates
+ * - Provides immediate feedback to users
+ * 
+ * STREAMING BENEFIT:
+ * Since initial data comes from server, this component:
+ * 1. Renders immediately with pre-loaded data
+ * 2. No loading states needed for initial render
+ * 3. Only shows loading during form submissions
+ * 4. Provides seamless user experience
+ */
+
+export const ProfileFormClient = ({ initialData }: ProfileFormClientProps) => {
+    // Form state management
     const [isEditing, setIsEditing] = useState(false);
-    const [isLoading, setIsLoading] = useState(true);
     const router = useRouter();
     const t = useTranslations('auth.profile');
     const tValidation = useTranslations('auth.validation');
     const { translateError } = useErrorTranslator();
     const { profileSchema } = createValidationSchemas(tValidation);
+
+    // React Hook Form setup with pre-loaded data
+    // WHY DEFAULT VALUES: Pre-populate form with server data
+    // This eliminates the need for loading states on initial render
     const { register, handleSubmit, formState: { errors }, setValue, setError } = useForm<IProfileFormData>({
         resolver: zodResolver(profileSchema),
+        defaultValues: {
+            firstName: initialData.first_name,
+            lastName: initialData.last_name || '',
+            email: initialData.email,
+            address: initialData.address || '',
+            bio: initialData.bio || ''
+        }
     });
 
-    // Load profile data on component mount
-    useEffect(() => {
-        const loadProfile = async () => {
-            try {
-                const profile = await profileService.getProfile();
-                setValue('firstName', profile.first_name);
-                setValue('lastName', profile.last_name || '');
-                setValue('email', profile.email);
-                setValue('address', profile.address || '');
-                setValue('bio', profile.bio || '');
-            } catch (error) {
-                console.error('Failed to load profile:', error);
-                setError('root', { message: translateError({ message: 'Failed to load profile' }) });
-            } finally {
-                setIsLoading(false);
-            }
-        };
-
-        loadProfile();
-    }, [setValue, setError, translateError]);
-
+    /**
+     * Handles form submission for profile updates
+     * 
+     * WHY CLIENT-SIDE SUBMISSION:
+     * - Form interactions require client-side state management
+     * - Need to provide immediate feedback to user
+     * - Enables optimistic updates and error handling
+     * - Works with react-hook-form validation
+     */
     const handleFormSubmit: SubmitHandler<IProfileFormData> = async (data) => {
         try {
-            await profileService.updateProfile(data);
-            setIsEditing(false);
+            await profileClientService.updateProfile(data);
+            setIsEditing(false); // Exit edit mode on success
         } catch (error) {
             setError('root', { message: translateError(error as { message: string }) });
         }
     };
 
+    // UI state handlers
     const handleEdit = () => setIsEditing(true);
 
+    /**
+     * Handles user logout
+     * 
+     * WHY CLIENT-SIDE:
+     * - User interaction requires client-side handling
+     * - Need to clear client-side auth state
+     * - Redirect happens after logout completes
+     */
     const handleLogout = async () => {
         await authService.signOut();
         router.push('/auth/login');
     };
-
-    if (isLoading) {
-        return <div>Loading profile...</div>;
-    }
 
     return (
         <Card className="min-w-4xl min-h-2xl">

@@ -11,19 +11,19 @@ export default function Home() {
     <div className="min-h-screen p-8">
       <div className="max-w-4xl mx-auto space-y-8">
         <div className="flex justify-center items-center">
-          <h1 className="text-4xl font-bold text-gray-900 dark:text-white">
+          <h1 className="text-4xl font-bold text-foreground">
             {t('title')}
           </h1>
         </div>
 
         <Card>
           <CardHeader>
-            <h2 className="text-2xl font-semibold">
+            <h2 className="text-2xl font-semibold text-foreground">
               {t('getStarted')}
             </h2>
           </CardHeader>
           <CardBody>
-            <p className="text-gray-600 dark:text-gray-300 mb-6">
+            <p className="text-default-600 mb-6">
               {t('description')}
             </p>
             <div className="flex gap-4">
@@ -40,6 +40,8 @@ export default function Home() {
             </div>
           </CardBody>
         </Card>
+
+
       </div>
     </div>
   );

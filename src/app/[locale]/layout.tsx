@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
-import "./globals.css";
+import '../globals.css'
 import { Providers } from "@/app/[locale]/providers";
 import { Header } from "@/components/organisms/header";
 import { hasLocale } from "next-intl";
@@ -40,9 +40,9 @@ export default async function RootLayout({ children, params }: IRootLayoutProps)
   const messages = await getMessages();
 
   return (
-    <html lang="en" className="light" suppressHydrationWarning>
+    <html lang="en" suppressHydrationWarning>
       <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased min-h-screen bg-gray-50 dark:bg-gray-900`}
+        className={`${geistSans.variable} ${geistMono.variable} antialiased min-h-screen bg-background text-foreground`}
       >
         <Providers params={{ locale: locale }} messages={messages}>
           <Header />

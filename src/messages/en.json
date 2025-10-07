@@ -46,7 +46,9 @@
             "address": "Address",
             "bio": "Bio",
             "edit": "Edit",
-            "save": "Save"
+            "save": "Save",
+            "loading": "Loading your profile...",
+            "loadingData": "Loading profile data..."
         },
         "form": {
             "email": "Email",

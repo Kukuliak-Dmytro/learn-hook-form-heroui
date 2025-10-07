@@ -30,8 +30,8 @@ export const Providers = ({ children, params, messages }: IProvidersProps) => {
         }
     }, []);
     return (
-        <HeroUIProvider>
-            <ThemeProvider attribute="class" defaultTheme="light" enableSystem>
+        <ThemeProvider attribute="class" defaultTheme="light" enableSystem>
+            <HeroUIProvider>
                 <NextIntlClientProvider
                     locale={params.locale}
                     messages={messages}
@@ -42,7 +42,7 @@ export const Providers = ({ children, params, messages }: IProvidersProps) => {
                     </Suspense>
                     {children}
                 </NextIntlClientProvider>
-            </ThemeProvider>
-        </HeroUIProvider>
+            </HeroUIProvider>
+        </ThemeProvider>
     );
 };
