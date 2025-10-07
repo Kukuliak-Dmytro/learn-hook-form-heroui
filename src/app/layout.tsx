@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { Providers } from "@/components/templates/providers";
-import SentryDemoNav from "@/components/navigation/sentry-demo-nav";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -15,8 +14,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Sentry + React Hook Form Learning Demo",
-  description: "Learn advanced Sentry patterns with React Hook Form integration",
+  title: "Authentication App",
+  description: "A simple authentication application with login and registration",
 };
 
 interface IRootLayoutProps {
@@ -30,7 +29,6 @@ export default function RootLayout({ children }: IRootLayoutProps) {
         className={`${geistSans.variable} ${geistMono.variable} antialiased min-h-screen bg-gray-50`}
       >
         <Providers>
-          <SentryDemoNav />
           <main className="flex-1">
             {children}
           </main>
