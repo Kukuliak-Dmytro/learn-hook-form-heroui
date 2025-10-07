@@ -1,29 +1,27 @@
 import { z } from "zod";
+import { loginSchema as baseLoginSchema, registerSchema as baseRegisterSchema } from "@/types/auth";
+import { profileSchema as baseProfileSchema } from "@/types/profile";
 
 export const createValidationSchemas = (t: (key: string) => string) => {
-    const registerSchema = z.object({
+    const registerSchema = baseRegisterSchema.safeExtend({
         name: z.string().min(2, t('nameMinLength')),
         email: z.string().email(t('email')),
         password: z.string().min(6, t('passwordMinLength')),
-        confirmPassword: z.string(),
     }).refine((data) => data.password === data.confirmPassword, {
         message: t('passwordMismatch'),
         path: ["confirmPassword"],
     });
 
-    const loginSchema = z.object({
+    const loginSchema = baseLoginSchema.extend({
         email: z.string().email(t('email')),
         password: z.string().min(6, t('passwordMinLength')),
     });
 
-    const profileSchema = z.object({
+    const profileSchema = baseProfileSchema.extend({
         firstName: z.string()
             .min(4, t('firstNameMinLength'))
             .max(255, t('firstNameMaxLength')),
-        lastName: z.string().optional(),
         email: z.string().email(t('email')),
-        address: z.string().optional(),
-        bio: z.string().optional(),
     });
 
     return {
@@ -33,23 +31,3 @@ export const createValidationSchemas = (t: (key: string) => string) => {
     };
 };
 
-// Define types based on the schema structure
-export type IRegisterFormData = {
-    name: string;
-    email: string;
-    password: string;
-    confirmPassword: string;
-};
-
-export type ILoginFormData = {
-    email: string;
-    password: string;
-};
-
-export type IProfileFormData = {
-    firstName: string;
-    lastName?: string;
-    email: string;
-    address?: string;
-    bio?: string;
-};

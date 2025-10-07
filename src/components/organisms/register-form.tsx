@@ -11,7 +11,8 @@ import { useTranslations } from "next-intl";
 import { authService } from "@/services/auth";
 import { useRouter } from "@/i18n/navigation";
 import { useErrorTranslator } from "@/utils/errorTranslator";
-import { createValidationSchemas, type IRegisterFormData } from "@/utils/validation";
+import { createValidationSchemas } from "@/utils/validation";
+import { type IRegisterFormData } from "@/types";
 
 export const RegisterForm = () => {
     const t = useTranslations('auth.register');

@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Card, CardHeader, CardBody } from "@heroui/card";
 import { Input, Textarea } from "@heroui/input";
 import { Button } from "@heroui/react";
@@ -7,21 +7,51 @@ import { useForm, SubmitHandler } from 'react-hook-form';
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useTranslations } from 'next-intl';
 import { authService } from "@/services/auth";
+import { profileService } from "@/services/profile";
 import { useRouter } from "@/i18n/navigation";
-import { createValidationSchemas, type IProfileFormData } from "@/utils/validation";
+import { createValidationSchemas } from "@/utils/validation";
+import { type IProfileFormData } from "@/types";
+import { useErrorTranslator } from "@/utils/errorTranslator";
 export const ProfileForm = () => {
     const [isEditing, setIsEditing] = useState(false);
+    const [isLoading, setIsLoading] = useState(true);
     const router = useRouter();
     const t = useTranslations('auth.profile');
     const tValidation = useTranslations('auth.validation');
+    const { translateError } = useErrorTranslator();
     const { profileSchema } = createValidationSchemas(tValidation);
-    const { register, handleSubmit, formState: { errors } } = useForm<IProfileFormData>({
+    const { register, handleSubmit, formState: { errors }, setValue, setError } = useForm<IProfileFormData>({
         resolver: zodResolver(profileSchema),
     });
 
-    const handleFormSubmit: SubmitHandler<IProfileFormData> = (data) => {
-        console.log(data);
-        setIsEditing(false);
+    // Load profile data on component mount
+    useEffect(() => {
+        const loadProfile = async () => {
+            try {
+                const profile = await profileService.getProfile();
+                setValue('firstName', profile.first_name);
+                setValue('lastName', profile.last_name || '');
+                setValue('email', profile.email);
+                setValue('address', profile.address || '');
+                setValue('bio', profile.bio || '');
+            } catch (error) {
+                console.error('Failed to load profile:', error);
+                setError('root', { message: translateError({ message: 'Failed to load profile' }) });
+            } finally {
+                setIsLoading(false);
+            }
+        };
+
+        loadProfile();
+    }, [setValue, setError, translateError]);
+
+    const handleFormSubmit: SubmitHandler<IProfileFormData> = async (data) => {
+        try {
+            await profileService.updateProfile(data);
+            setIsEditing(false);
+        } catch (error) {
+            setError('root', { message: translateError(error as { message: string }) });
+        }
     };
 
     const handleEdit = () => setIsEditing(true);
@@ -30,6 +60,10 @@ export const ProfileForm = () => {
         await authService.signOut();
         router.push('/auth/login');
     };
+
+    if (isLoading) {
+        return <div>Loading profile...</div>;
+    }
 
     return (
         <Card className="min-w-4xl min-h-2xl">
@@ -60,6 +94,13 @@ export const ProfileForm = () => {
                     </div>
                     <Textarea {...register("bio")} variant='bordered' color="secondary" label={t('bio')} placeholder="Studied computer science at MIT" isClearable />
                     <p className="text-red-500 text-xs pl-2">{errors.bio?.message}</p>
+
+                    {errors.root && (
+                        <div className="text-danger text-sm text-center">
+                            {errors.root.message}
+                        </div>
+                    )}
+
                     <div className="flex gap-2">
                         {!isEditing && <Button color="primary" onPress={handleEdit}>
                             {t('edit')}

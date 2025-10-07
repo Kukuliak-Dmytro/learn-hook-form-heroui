@@ -12,7 +12,8 @@ import { trackEvent } from "@/lib/mixpanelCLient";
 import { authService } from "@/services/auth";
 import { useRouter } from "@/i18n/navigation";
 import { useErrorTranslator } from "@/utils/errorTranslator";
-import { createValidationSchemas, type ILoginFormData } from "@/utils/validation";
+import { createValidationSchemas } from "@/utils/validation";
+import { type ILoginFormData } from "@/types";
 
 export const LoginForm = () => {
     const t = useTranslations('auth.login');
