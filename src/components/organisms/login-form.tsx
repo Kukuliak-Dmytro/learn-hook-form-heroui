@@ -9,6 +9,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useTranslations } from "next-intl";
 import { loginSchema, type ILoginFormData } from "@/schemas/validation";
+import { trackEvent } from "@/lib/mixpanelCLient";
 
 export const LoginForm = () => {
     const t = useTranslations('auth.login');
@@ -21,9 +22,35 @@ export const LoginForm = () => {
     });
 
     const handleFormSubmit = async (data: ILoginFormData) => {
-        // Simulate API call
-        await new Promise((resolve) => setTimeout(resolve, 1000));
-        console.log("Login attempt:", data);
+        // Track login attempt
+        trackEvent('Login Attempt', {
+            email: data.email,
+            timestamp: new Date().toISOString(),
+            formType: 'login'
+        });
+
+        try {
+            // Simulate API call
+            await new Promise((resolve) => setTimeout(resolve, 1000));
+
+            // Track successful login
+            trackEvent('Login Success', {
+                email: data.email,
+                timestamp: new Date().toISOString(),
+                formType: 'login'
+            });
+
+            console.log("Login attempt:", data);
+        } catch (error) {
+            // Track login failure
+            trackEvent('Login Failed', {
+                email: data.email,
+                error: error instanceof Error ? error.message : 'Unknown error',
+                timestamp: new Date().toISOString(),
+                formType: 'login'
+            });
+            throw error;
+        }
     };
 
     return (

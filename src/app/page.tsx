@@ -3,6 +3,7 @@ import { Button } from "@heroui/button";
 import { Card, CardHeader, CardBody, CardFooter } from "@heroui/card";
 import { Chip } from "@heroui/chip";
 import { ThemeSwitcher } from "@/components/atoms/theme-switcher";
+import MixpanelTest from "@/components/examples/mixpanel-test";
 import Link from "next/link";
 
 export default function Home() {
@@ -115,6 +116,9 @@ export default function Home() {
             </div>
           </CardBody>
         </Card>
+
+        {/* Mixpanel Testing */}
+        <MixpanelTest />
 
         {/* Quick Actions */}
         <Card>
