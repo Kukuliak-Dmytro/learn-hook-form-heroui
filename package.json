@@ -11,11 +11,13 @@
   },
   "type": "module",
   "dependencies": {
+    "@flags-sdk/growthbook": "^0.1.0",
     "@heroui/react": "^2.8.4",
     "@heroui/select": "^2.4.27",
     "@hookform/resolvers": "^5.2.2",
     "@sentry/nextjs": "^10.17.0",
     "@supabase/ssr": "^0.7.0",
+    "flags": "^4.0.1",
     "framer-motion": "^12.23.22",
     "mixpanel": "^0.18.1",
     "mixpanel-browser": "^2.71.0",

@@ -1,48 +1,25 @@
-"use client";
-import { Button } from "@heroui/button";
-import { Card, CardHeader, CardBody } from "@heroui/card";
-import Link from "next/link";
-import { useTranslations } from "next-intl";
+import { myFeatureFlag } from "@/flags";
+import { getCurrentUser } from "@/lib/user";
+import WelcomeVariantA from "@/components/templates/welcome-variant-a";
+import WelcomeVariantB from "@/components/templates/welcome-variant-b";
+import { FeatureFlagTracker } from "@/components/templates/feature-flag-tracker";
 
-export default function Home() {
-  const t = useTranslations('home');
+export default async function Home() {
+  const isWelcomePageEnabled = await myFeatureFlag();
+  const currentUser = await getCurrentUser();
 
   return (
-    <div className="min-h-screen p-8">
-      <div className="max-w-4xl mx-auto space-y-8">
-        <div className="flex justify-center items-center">
-          <h1 className="text-4xl font-bold text-foreground">
-            {t('title')}
-          </h1>
-        </div>
-
-        <Card>
-          <CardHeader>
-            <h2 className="text-2xl font-semibold text-foreground">
-              {t('getStarted')}
-            </h2>
-          </CardHeader>
-          <CardBody>
-            <p className="text-default-600 mb-6">
-              {t('description')}
-            </p>
-            <div className="flex gap-4">
-              <Link href="/auth/login">
-                <Button color="primary">
-                  {t('signIn')}
-                </Button>
-              </Link>
-              <Link href="/auth/register">
-                <Button color="secondary" variant="bordered">
-                  {t('createAccount')}
-                </Button>
-              </Link>
-            </div>
-          </CardBody>
-        </Card>
-
-
-      </div>
-    </div>
+    <>
+      <FeatureFlagTracker
+        flagName="welcome-page"
+        flagValue={isWelcomePageEnabled}
+        currentUser={currentUser}
+      />
+      {isWelcomePageEnabled ? (
+        <WelcomeVariantB currentUser={currentUser} />
+      ) : (
+        <WelcomeVariantA currentUser={currentUser} />
+      )}
+    </>
   );
 }

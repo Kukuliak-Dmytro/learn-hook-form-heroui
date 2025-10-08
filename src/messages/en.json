@@ -1,10 +1,48 @@
 {
+    "navigation": {
+        "home": "Home",
+        "profile": "Profile",
+        "login": "Login",
+        "register": "Register"
+    },
     "home": {
         "title": "Welcome",
         "getStarted": "Get Started",
         "description": "Welcome to our application. Please sign in or create an account to continue.",
         "signIn": "Sign In",
-        "createAccount": "Create Account"
+        "createAccount": "Create Account",
+        "featureFlagEnabled": "If you see this, the welcome page flag is enabled",
+        "featureFlagDisabled": "If you see this, the welcome page flag is disabled",
+        "welcomeBack": "Welcome back, {name}!",
+        "welcomeBackShort": "Welcome back!",
+        "groupA": "If you see this, you're part of Group A",
+        "groupB": "If you see this, you're part of Group B",
+        "variantA": {
+            "title": "Welcome to Our Platform",
+            "subtitle": "Join thousands of users who trust us",
+            "description": "Experience the future of productivity with our cutting-edge tools. Get started today and transform your workflow.",
+            "ctaPrimary": "Start Free Trial",
+            "ctaSecondary": "Learn More",
+            "features": {
+                "title": "Why Choose Us?",
+                "feature1": "🚀 Lightning Fast",
+                "feature2": "🔒 Secure & Private",
+                "feature3": "📱 Works Everywhere"
+            }
+        },
+        "variantB": {
+            "title": "Ready to Get Started?",
+            "subtitle": "Your journey begins here",
+            "description": "Don't miss out on the opportunity to revolutionize your daily tasks. Join our community now!",
+            "ctaPrimary": "Get Started Now",
+            "ctaSecondary": "View Demo",
+            "benefits": {
+                "title": "What You'll Get",
+                "benefit1": "Free 30-day trial",
+                "benefit2": "24/7 customer support",
+                "benefit3": "No credit card required"
+            }
+        }
     },
     "auth": {
         "login": {

@@ -3,8 +3,6 @@
 import { HeroUIProvider } from '@heroui/react';
 import { ThemeProvider } from "next-themes";
 import { NextIntlClientProvider } from 'next-intl';
-import { MixpanelTracker } from '@/components/templates/mixpanel-tracker';
-import { Suspense } from 'react';
 
 interface IProvidersProps {
     children: React.ReactNode;
@@ -26,9 +24,6 @@ export const Providers = ({ children, params, messages }: IProvidersProps) => {
                     messages={messages}
                     timeZone={timeZone}
                 >
-                    <Suspense fallback={<div className="flex justify-center items-center h-screen"><div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div></div>}>
-                        <MixpanelTracker />
-                    </Suspense>
                     {children}
                 </NextIntlClientProvider>
             </HeroUIProvider>

@@ -18,19 +18,19 @@ export const initMixpanel = () => {
 
     try {
         mixpanel.init(MIXPANEL_TOKEN, {
-            autocapture: true, // Enable autocapture as recommended by Mixpanel docs
-            // debug: true, // Enable debug in development\
+            autocapture: false, // Disable autocapture for better control
+            debug: false, // Disable debug logging
             // this shit's required
             api_host: 'https://api-eu.mixpanel.com',
         });
 
         isInitialized = true;
-        console.log('✅ Mixpanel initialized successfully');
+        // console.log('✅ Mixpanel initialized successfully'); // Disabled verbose logging
 
         // Initialize session tracking
         startSession();
 
-        // Test event to verify setup
+        // Test event to verify setup (silent)
         mixpanel.track('Mixpanel Initialized', {
             timestamp: new Date().toISOString(),
             environment: process.env.NODE_ENV
@@ -57,22 +57,22 @@ export const trackEvent = (eventName: string, properties?: Record<string, unknow
         };
 
         mixpanel.track(eventName, eventData);
-        console.log('📊 Event tracked:', eventName, eventData);
+        // console.log('📊 Event tracked:', eventName, eventData); // Disabled verbose logging
 
-        // Additional debug info
-        console.log('🔍 Mixpanel debug info:', {
-            token: MIXPANEL_TOKEN,
-            isInitialized,
-            eventName,
-            properties: eventData
-        });
+        // Additional debug info (disabled)
+        // console.log('🔍 Mixpanel debug info:', {
+        //     token: MIXPANEL_TOKEN,
+        //     isInitialized,
+        //     eventName,
+        //     properties: eventData
+        // });
     } catch (error) {
         console.error('❌ Failed to track event:', eventName, error);
     }
 }
 
-// Track page views
-export const trackPageView = (url: string) => {
+// Track page views with optional additional properties
+export const trackPageView = (url: string, additionalProperties?: Record<string, unknown>) => {
     if (!isInitialized) {
         console.warn('⚠️ Mixpanel not initialized. Page view not tracked:', url);
         return;
@@ -90,29 +90,39 @@ export const trackPageView = (url: string) => {
             referrer: document.referrer,
             title: document.title,
             user_authenticated: !!sessionId, // Simple check if user is in session
-            session_id: sessionId
+            session_id: sessionId,
+            ...additionalProperties // Merge any additional properties
         });
-        console.log('📄 Page view tracked:', url);
+        // console.log('📄 Page view tracked:', url, additionalProperties); // Disabled verbose logging
     } catch (error) {
         console.error('❌ Failed to track page view:', url, error);
     }
 }
 
-// Set user identification
-export const identifyUser = (userId: string, userProperties?: Record<string, unknown>) => {
+// Set user identification with Supabase ID as distinct ID
+export const identifyUser = (supabaseUserId: string, userProperties?: Record<string, unknown>) => {
     if (!isInitialized) {
-        console.warn('⚠️ Mixpanel not initialized. User identification not set:', userId);
+        console.warn('⚠️ Mixpanel not initialized. User identification not set:', supabaseUserId);
         return;
     }
 
     try {
-        mixpanel.identify(userId);
+        // Set the Supabase user ID as the distinct ID
+        mixpanel.identify(supabaseUserId);
+
+        // Set user properties
         if (userProperties) {
-            mixpanel.people.set(userProperties);
+            mixpanel.people.set({
+                ...userProperties,
+                supabase_user_id: supabaseUserId,
+                $email: userProperties.email, // Set email as a special property
+                $name: userProperties.first_name ? `${userProperties.first_name} ${userProperties.last_name || ''}`.trim() : undefined
+            });
         }
-        console.log('👤 User identified:', userId, userProperties);
+
+        // console.log('👤 User identified with Supabase ID:', supabaseUserId, userProperties); // Disabled verbose logging
     } catch (error) {
-        console.error('❌ Failed to identify user:', userId, error);
+        console.error('❌ Failed to identify user:', supabaseUserId, error);
     }
 }
 
@@ -125,9 +135,25 @@ export const clearUser = () => {
 
     try {
         mixpanel.reset();
-        console.log('👤 User cleared');
+        // console.log('👤 User cleared'); // Disabled verbose logging
     } catch (error) {
         console.error('❌ Failed to clear user:', error);
+    }
+}
+
+// Force set distinct ID for new users
+export const setDistinctId = (supabaseUserId: string) => {
+    if (!isInitialized) {
+        console.warn('⚠️ Mixpanel not initialized. Distinct ID not set:', supabaseUserId);
+        return;
+    }
+
+    try {
+        // This forces Mixpanel to use the Supabase ID as distinct ID
+        mixpanel.identify(supabaseUserId);
+        // console.log('🆔 Distinct ID set to Supabase ID:', supabaseUserId); // Disabled verbose logging
+    } catch (error) {
+        console.error('❌ Failed to set distinct ID:', supabaseUserId, error);
     }
 }
 
@@ -140,7 +166,7 @@ export const setUserProperties = (properties: Record<string, unknown>) => {
 
     try {
         mixpanel.people.set(properties);
-        console.log('👤 User properties set:', properties);
+        // console.log('👤 User properties set:', properties); // Disabled verbose logging
     } catch (error) {
         console.error('❌ Failed to set user properties:', properties, error);
     }
@@ -150,13 +176,13 @@ export const setUserProperties = (properties: Record<string, unknown>) => {
 export const startSession = () => {
     sessionStartTime = Date.now();
     sessionId = crypto.randomUUID();
-    console.log('🔄 Session started:', sessionId);
+    // console.log('🔄 Session started:', sessionId); // Disabled verbose logging
 }
 
 export const endSession = () => {
     if (sessionStartTime) {
         const sessionDuration = Math.floor((Date.now() - sessionStartTime) / 1000);
-        console.log('🔄 Session ended. Duration:', sessionDuration, 'seconds');
+        // console.log('🔄 Session ended. Duration:', sessionDuration, 'seconds'); // Disabled verbose logging
 
         // Track session end event
         trackEvent('Session Ended', {
