@@ -15,13 +15,19 @@ import { useErrorTranslator } from "@/utils/errorTranslator";
 import { createValidationSchemas } from "@/utils/validation";
 import { type ILoginFormData } from "@/types";
 import * as Sentry from '@sentry/nextjs';
+import { useMemo } from "react";
 
 export const LoginForm = () => {
     const t = useTranslations('auth.login');
     const tValidation = useTranslations('auth.validation');
     const router = useRouter();
     const { translateError } = useErrorTranslator();
-    const { loginSchema } = createValidationSchemas(tValidation);
+
+    // Memoize expensive operations to prevent re-computation on every render
+    const loginSchema = useMemo(() => {
+        return createValidationSchemas(tValidation).loginSchema;
+    }, [tValidation]);
+
     const {
         register,
         handleSubmit,

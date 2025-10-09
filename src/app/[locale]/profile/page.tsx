@@ -1,30 +1,5 @@
-import { Suspense } from "react";
-import { Spinner } from "@heroui/spinner";
-import { useTranslations } from "next-intl";
 import { profileService } from "@/lib/profile";
 import { ProfileFormClient } from "@/components/organisms/profile-form-client";
-
-/**
- * Loading fallback for Suspense boundary
- * 
- * WHY THIS EXISTS:
- * - Shows while profile data is loading on server
- * - Provides better UX than blank screen
- * - Uses i18n for proper localization
- * - Consistent with app's loading patterns
- */
-function ProfileLoading() {
-    const t = useTranslations('auth.profile');
-
-    return (
-        <div className="flex justify-center items-center min-h-96">
-            <div className="text-center">
-                <Spinner size="lg" />
-                <p className="mt-4 text-default-500">{t('loadingData')}</p>
-            </div>
-        </div>
-    );
-}
 
 /**
  * Server component that fetches profile data
@@ -78,9 +53,5 @@ async function ProfileData() {
  * - SEO friendly (server-rendered content)
  */
 export default function ProfilePage() {
-    return (
-        <Suspense fallback={<ProfileLoading />}>
-            <ProfileData />
-        </Suspense>
-    );
+    return <ProfileData />;
 }
