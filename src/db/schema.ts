@@ -1,4 +1,4 @@
-import { integer, pgTable, serial, text, timestamp, uuid, pgSchema } from 'drizzle-orm/pg-core';
+import { pgTable, serial, text, timestamp, uuid, pgSchema } from 'drizzle-orm/pg-core';
 import { createInsertSchema } from 'drizzle-zod';
 
 // Reference Supabase's existing auth schema
@@ -35,6 +35,7 @@ export const postsTable = pgTable('posts_table', {
 
 // One type per table - that's it!
 export type Profile = typeof profilesTable.$inferSelect;
+export type InsertProfile = typeof profilesTable.$inferInsert;
 export type Post = typeof postsTable.$inferSelect;
 
 // Zod schema for form validation

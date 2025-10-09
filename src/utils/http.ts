@@ -62,7 +62,7 @@ export const createAuthenticatedClient = (): KyInstance => {
                             } else {
                                 throw new Error('Authentication failed after retry');
                             }
-                        } catch (error) {
+                        } catch {
                             throw new Error('Authentication failed');
                         }
                     }

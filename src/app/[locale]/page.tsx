@@ -1,14 +1,12 @@
 import { myFeatureFlag } from "@/flags";
-import { getCurrentUser } from "@/lib/user";
-import WelcomePage from "@/components/templates/welcome-page";
+import WelcomePageWrapper from "@/components/templates/welcome-page-wrapper";
 
 export default async function Home() {
+  // Server-side feature flag
   const isWelcomePageEnabled = await myFeatureFlag();
-  const currentUser = await getCurrentUser();
 
   return (
-    <WelcomePage
-      currentUser={currentUser}
+    <WelcomePageWrapper
       flagValue={isWelcomePageEnabled}
     />
   );

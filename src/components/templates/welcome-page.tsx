@@ -4,7 +4,7 @@ import { Button } from "@heroui/button";
 import { Card, CardHeader, CardBody } from "@heroui/card";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { CurrentUser } from "@/lib/user";
+import { CurrentUser } from "@/hooks/useCurrentUser";
 
 interface WelcomePageProps {
     currentUser: CurrentUser | null;
@@ -34,8 +34,8 @@ export default function WelcomePage({ currentUser, flagValue }: WelcomePageProps
                 {/* Feature Flag Status */}
                 <div className="text-center">
                     <div className={`inline-block border rounded-lg px-4 py-2 ${flagValue
-                            ? 'bg-green-100 border-green-200 text-green-800'
-                            : 'bg-blue-100 border-blue-200 text-blue-800'
+                        ? 'bg-green-100 border-green-200 text-green-800'
+                        : 'bg-blue-100 border-blue-200 text-blue-800'
                         }`}>
                         <p className="font-medium">
                             Feature Flag Status: {flagValue ? 'Enabled' : 'Disabled'}

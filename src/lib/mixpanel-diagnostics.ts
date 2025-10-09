@@ -58,5 +58,5 @@ export const runMixpanelDiagnostics = () => {
 
 // Make it available globally for console testing
 if (typeof window !== 'undefined') {
-    (window as any).runMixpanelDiagnostics = runMixpanelDiagnostics;
+    (window as unknown as Record<string, unknown>).runMixpanelDiagnostics = runMixpanelDiagnostics;
 }
