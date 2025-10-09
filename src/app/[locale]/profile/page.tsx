@@ -1,4 +1,4 @@
-import { profileService } from "@/lib/profile";
+import { profileAPI } from "@/services/profile";
 import { ProfileFormClient } from "@/components/organisms/profile-form-client";
 
 /**
@@ -19,7 +19,7 @@ import { ProfileFormClient } from "@/components/organisms/profile-form-client";
  */
 async function ProfileData() {
     // Server-side data fetching - this runs on the server
-    const profile = await profileService.getProfile();
+    const profile = await profileAPI.getProfile();
 
     // Pass data to client component for interactivity
     return <ProfileFormClient initialData={profile} />;

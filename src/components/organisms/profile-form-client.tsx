@@ -1,25 +1,18 @@
 "use client";
 import { useState } from "react";
 import { Card, CardHeader, CardBody } from "@heroui/card";
-import { Input, Textarea } from "@heroui/input";
+import { Input } from "@heroui/input";
 import { Button } from "@heroui/react";
 import { useForm, SubmitHandler } from 'react-hook-form';
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useTranslations } from 'next-intl';
 import { trackEvent, clearUser, endSession } from "@/lib/mixpanelCLient";
 import { authService } from "@/services/auth";
-import { profileClientService } from "@/lib/profile-client";
 import { useRouter } from "@/i18n/navigation";
-import { createValidationSchemas } from "@/utils/validation";
-import { type IProfileFormData, type IProfile } from "@/types";
+import { profileSchema, ProfileFormData } from "@/types";
 import { useErrorTranslator } from "@/utils/errorTranslator";
+import { Profile } from "@/db/schema";
 
-/**
- * Props for the client-side profile form component
- */
-interface ProfileFormClientProps {
-    initialData: IProfile; // Pre-loaded data from server component
-}
 
 /**
  * Client-side profile form component
@@ -45,26 +38,22 @@ interface ProfileFormClientProps {
  * 4. Provides seamless user experience
  */
 
-export const ProfileFormClient = ({ initialData }: ProfileFormClientProps) => {
+export const ProfileFormClient = ({ initialData }: { initialData: Profile }) => {
     // Form state management
     const [isEditing, setIsEditing] = useState(false);
     const router = useRouter();
     const t = useTranslations('auth.profile');
-    const tValidation = useTranslations('auth.validation');
     const { translateError } = useErrorTranslator();
-    const { profileSchema } = createValidationSchemas(tValidation);
 
     // React Hook Form setup with pre-loaded data
     // WHY DEFAULT VALUES: Pre-populate form with server data
     // This eliminates the need for loading states on initial render
-    const { register, handleSubmit, formState: { errors }, setError } = useForm<IProfileFormData>({
+    const { register, handleSubmit, formState: { errors }, setError } = useForm<ProfileFormData>({
         resolver: zodResolver(profileSchema),
         defaultValues: {
-            firstName: initialData.first_name,
-            lastName: initialData.last_name || '',
-            email: initialData.email,
-            address: initialData.address || '',
-            bio: initialData.bio || ''
+            firstName: initialData.firstName || '',
+            lastName: initialData.lastName || '',
+            email: initialData.email || '',
         }
     });
 
@@ -77,7 +66,7 @@ export const ProfileFormClient = ({ initialData }: ProfileFormClientProps) => {
      * - Enables optimistic updates and error handling
      * - Works with react-hook-form validation
      */
-    const handleFormSubmit: SubmitHandler<IProfileFormData> = async (data) => {
+    const handleFormSubmit: SubmitHandler<ProfileFormData> = async (data) => {
         // Track profile update attempt
         trackEvent('Profile Update Attempt', {
             email: initialData.email,
@@ -86,11 +75,12 @@ export const ProfileFormClient = ({ initialData }: ProfileFormClientProps) => {
         });
 
         try {
-            await profileClientService.updateProfile(data);
+            // TODO: Implement profile update service
+            // await profileClientService.updateProfile(data);
 
             // Track successful profile update
             const updatedFields = Object.keys(data).filter(key =>
-                data[key as keyof IProfileFormData] !== initialData[key as keyof IProfile]
+                data[key as keyof ProfileFormData] !== initialData[key as keyof Profile]
             );
 
             trackEvent('Profile Updated', {
@@ -159,16 +149,11 @@ export const ProfileFormClient = ({ initialData }: ProfileFormClientProps) => {
                             <Input {...register("lastName")} variant='bordered' color="primary" placeholder='Doe' label={t('lastName')}></Input>
                             <p className="text-red-500 text-xs pl-2">{errors.lastName?.message}</p>
                         </div>
-                        <div><Input {...register("email")} variant='bordered' color="primary" placeholder='johndoe@gmail.com' label={t('email')} type="email"></Input>
+                        <div className="col-span-2">
+                            <Input {...register("email")} variant='bordered' color="primary" placeholder='john@example.com' label={t('email')} type="email"></Input>
                             <p className="text-red-500 text-xs pl-2">{errors.email?.message}</p>
                         </div>
-                        <div>
-                            <Input {...register("address")} variant='bordered' color="primary" placeholder='123 Main Street' label={t('address')}></Input>
-                            <p className="text-red-500 text-xs pl-2">{errors.address?.message}</p>
-                        </div>
                     </div>
-                    <Textarea {...register("bio")} variant='bordered' color="secondary" label={t('bio')} placeholder="Studied computer science at MIT" isClearable />
-                    <p className="text-red-500 text-xs pl-2">{errors.bio?.message}</p>
 
                     {errors.root && (
                         <div className="text-danger text-sm text-center">

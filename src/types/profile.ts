@@ -1,27 +1,11 @@
+import { profileFormSchema, Profile } from "@/db/schema";
 import { z } from "zod";
 
-// Profile form schema
-export const profileSchema = z.object({
-    firstName: z.string().min(4).max(255),
-    lastName: z.string().optional(),
-    email: z.string().email(),
-    address: z.string().optional(),
-    bio: z.string().optional(),
-});
+// Use the Zod schema generated from Drizzle
+export const profileSchema = profileFormSchema;
 
-// Supabase profile table schema
-export const profileTableSchema = z.object({
-    id: z.string(),
-    first_name: z.string(),
-    last_name: z.string().nullable(),
-    email: z.string(),
-    address: z.string().nullable(),
-    bio: z.string().nullable(),
-    avatar_url: z.string().nullable(),
-    created_at: z.string(),
-    updated_at: z.string(),
-});
+// Form type inferred from the schema
+export type ProfileFormData = z.infer<typeof profileSchema>;
 
-// Infer types from schemas
-export type IProfileFormData = z.infer<typeof profileSchema>;
-export type IProfile = z.infer<typeof profileTableSchema>;
+// Re-export the single Profile type
+export type IProfile = Profile;

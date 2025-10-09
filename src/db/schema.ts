@@ -1,4 +1,5 @@
 import { integer, pgTable, serial, text, timestamp, uuid, pgSchema } from 'drizzle-orm/pg-core';
+import { createInsertSchema } from 'drizzle-zod';
 
 // Reference Supabase's existing auth schema
 const authSchema = pgSchema('auth');
@@ -11,11 +12,11 @@ const users = authSchema.table('users', {
 // Your business logic tables in the public schema
 export const profilesTable = pgTable('profiles', {
     id: uuid('id').primaryKey().references(() => users.id, { onDelete: 'cascade' }),
-    name: text('name').notNull(),
-    age: integer('age').notNull(),
+    firstName: text('first_name').notNull(),
+    lastName: text('last_name'),
+    email: text('email').notNull(),
     createdAt: timestamp('created_at').notNull().defaultNow(),
     updatedAt: timestamp('updated_at')
-        .notNull()
         .$onUpdate(() => new Date()),
 });
 
@@ -32,8 +33,13 @@ export const postsTable = pgTable('posts_table', {
         .$onUpdate(() => new Date()),
 });
 
-export type InsertProfile = typeof profilesTable.$inferInsert;
-export type SelectProfile = typeof profilesTable.$inferSelect;
+// One type per table - that's it!
+export type Profile = typeof profilesTable.$inferSelect;
+export type Post = typeof postsTable.$inferSelect;
 
-export type InsertPost = typeof postsTable.$inferInsert;
-export type SelectPost = typeof postsTable.$inferSelect;
+// Zod schema for form validation
+export const profileFormSchema = createInsertSchema(profilesTable).omit({
+    id: true,
+    createdAt: true,
+    updatedAt: true,
+});

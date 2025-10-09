@@ -47,7 +47,7 @@ export const RegisterForm = () => {
         });
 
         try {
-            const { error } = await authService.signUp(data.email, data.password);
+            const { error } = await authService.signUp(data.email, data.password, data.name);
 
             if (error) {
                 const translatedError = translateError(error);

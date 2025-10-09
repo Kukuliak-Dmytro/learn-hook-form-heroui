@@ -2,10 +2,19 @@ import { createClient } from '@/utils/supabase/client'
 import * as Sentry from '@sentry/nextjs'
 
 export const authService = {
-    async signUp(email: string, password: string) {
+    async signUp(email: string, password: string, name?: string) {
         try {
             const supabase = createClient()
-            const result = await supabase.auth.signUp({ email, password })
+            const result = await supabase.auth.signUp({
+                email,
+                password,
+                options: {
+                    data: {
+                        first_name: name || '',
+                        last_name: '',
+                    }
+                }
+            })
 
             // Track successful registration
             if (result.data.user && !result.error) {

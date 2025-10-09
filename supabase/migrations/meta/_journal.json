@@ -8,6 +8,20 @@
       "when": 1760001980027,
       "tag": "0000_moaning_mantis",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1760019064747,
+      "tag": "0001_update-profile-schema",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1760019155151,
+      "tag": "0002_little_rhino",
+      "breakpoints": true
     }
   ]
 }
