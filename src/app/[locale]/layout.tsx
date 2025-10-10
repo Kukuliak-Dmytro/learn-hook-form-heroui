@@ -2,11 +2,11 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import '../globals.css'
 import { Providers } from "@/app/[locale]/providers";
-import { Header } from "@/components/organisms/header";
-import { MixpanelInitializer } from "@/components/templates/mixpanel-initializer";
+import { Header } from "@/widgets/header";
+import { MixpanelInitializer } from "@/widgets/mixpanel-initializer";
 import { hasLocale } from "next-intl";
 import { notFound } from "next/navigation";
-import { routing } from "@/i18n/routing";
+import { routing } from "@/shared/config/routing";
 import { getMessages } from "next-intl/server";
 const geistSans = Geist({
   variable: "--font-geist-sans",

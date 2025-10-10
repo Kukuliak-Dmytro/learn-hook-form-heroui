@@ -1,57 +1,59 @@
-import { profileAPI } from "@/services/profile";
-import { ProfileFormClient } from "@/components/organisms/profile-form-client";
+"use client";
 
-/**
- * Server component that fetches profile data
- * 
- * WHY THIS IS A SERVER COMPONENT:
- * - Can directly call server-side profile service
- * - Runs on the server during SSR/SSG
- * - Enables streaming with Suspense boundaries
- * - Reduces client bundle size
- * 
- * STREAMING ARCHITECTURE:
- * This component is wrapped in Suspense, which means:
- * 1. Page renders immediately with loading fallback
- * 2. This component streams in when data is ready
- * 3. No "double loading" - single smooth transition
- * 4. Better perceived performance
- */
-async function ProfileData() {
-    // Server-side data fetching - this runs on the server
-    const profile = await profileAPI.getProfile();
+import { useEffect, useState } from "react";
+import { ProfileForm } from "@/widgets/profile-form";
+import { Profile } from "@/shared/lib/db/schema";
 
-    // Pass data to client component for interactivity
-    return <ProfileFormClient initialData={profile} />;
-}
-
-/**
- * Profile page - demonstrates streaming architecture
- * 
- * ARCHITECTURAL PATTERN:
- * This page uses the "Server for data, Client for interactions" pattern:
- * 
- * 1. SERVER COMPONENT (ProfileData):
- *    - Fetches profile data on the server
- *    - Runs during SSR/SSG
- *    - Enables streaming with Suspense
- * 
- * 2. CLIENT COMPONENT (ProfileFormClient):
- *    - Handles form interactions
- *    - Manages form state with react-hook-form
- *    - Makes API calls for updates
- * 
- * 3. SUSPENSE BOUNDARY:
- *    - Shows loading state while data fetches
- *    - Streams in content when ready
- *    - Eliminates double loading states
- * 
- * BENEFITS:
- * - Better performance (server-side data fetching)
- * - Better UX (streaming, no double loading)
- * - Smaller client bundle (server components)
- * - SEO friendly (server-rendered content)
- */
 export default function ProfilePage() {
-    return <ProfileData />;
+    const [profile, setProfile] = useState<Profile | null>(null);
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState<string | null>(null);
+
+    useEffect(() => {
+        const fetchProfile = async () => {
+            try {
+                const response = await fetch('/api/profiles');
+                if (!response.ok) {
+                    throw new Error(`Failed to fetch profile: ${response.statusText}`);
+                }
+                const profileData = await response.json();
+                setProfile(profileData);
+            } catch (err) {
+                setError(err instanceof Error ? err.message : 'Failed to load profile');
+            } finally {
+                setLoading(false);
+            }
+        };
+
+        fetchProfile();
+    }, []);
+
+    if (loading) {
+        return (
+            <div className="min-h-screen flex items-center justify-center">
+                <div className="text-center">
+                    <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
+                    <p className="text-gray-600">Loading profile...</p>
+                </div>
+            </div>
+        );
+    }
+
+    if (error || !profile) {
+        return (
+            <div className="min-h-screen flex items-center justify-center">
+                <div className="text-center">
+                    <p className="text-red-600 mb-4">{error || 'Profile not found'}</p>
+                    <button
+                        onClick={() => window.location.reload()}
+                        className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700"
+                    >
+                        Retry
+                    </button>
+                </div>
+            </div>
+        );
+    }
+
+    return <ProfileForm initialData={profile} />;
 }

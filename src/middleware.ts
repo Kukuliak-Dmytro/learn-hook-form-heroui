@@ -1,13 +1,19 @@
-import { type NextRequest } from 'next/server'
-import { updateSession } from '@/utils/supabase/middleware'
+import { type NextRequest, NextResponse } from 'next/server'
+import { updateSession } from '@/shared/lib/supabase/middleware'
 import createIntlMiddleware from 'next-intl/middleware'
-import { routing } from './i18n/routing'
+import { routing } from './shared/config/routing'
 import * as Sentry from '@sentry/nextjs'
 
 const intlMiddleware = createIntlMiddleware(routing)
 
 export async function middleware(request: NextRequest) {
     try {
+        // Skip middleware for API routes
+        if (request.nextUrl.pathname.startsWith('/api/')) {
+            console.log('⚡ Middleware: Skipping middleware for API route');
+            return NextResponse.next();
+        }
+
         // First, handle internationalization
         const intlResponse = intlMiddleware(request)
 
