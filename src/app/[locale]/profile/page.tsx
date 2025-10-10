@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { ProfileForm } from "@/widgets/profile-form";
+import { ProfileManagementModule } from "@/modules/profile-management";
 import { Profile } from "@/shared/lib/db/schema";
 
 export default function ProfilePage() {
@@ -55,5 +55,5 @@ export default function ProfilePage() {
         );
     }
 
-    return <ProfileForm initialData={profile} />;
+    return <ProfileManagementModule initialData={profile} />;
 }

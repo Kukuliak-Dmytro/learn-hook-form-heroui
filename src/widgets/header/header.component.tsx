@@ -48,6 +48,9 @@ export const Header = () => {
                         >
                             {t('register')}
                         </Link>
+                        <Link href={`/${locale}/posts`} className="text-foreground hover:text-primary transition-colors">
+                            {t('posts')}
+                        </Link>
                     </nav>
 
                     {/* Right side controls */}

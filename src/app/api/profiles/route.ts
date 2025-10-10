@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { insertProfile } from '@/shared/lib/db/queries/profile/insert';
-import { selectProfile } from '@/shared/lib/db/queries/profile/select';
+import { selectProfile } from '@/entities/api/profile';
+import { insertProfile } from '@/entities/api/profile/profile.query';
 import { Profile } from '@/shared/lib/db/schema';
 import { createClient } from '@/shared/lib/supabase/server';
 

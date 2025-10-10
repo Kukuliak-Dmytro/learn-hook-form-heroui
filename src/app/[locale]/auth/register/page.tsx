@@ -1,7 +1,7 @@
 "use client";
 
-import { AuthForm } from "@/widgets/auth-form";
+import { AuthenticationModule } from "@/modules/authentication";
 
 export default function RegisterPage() {
-    return <AuthForm mode="register" />;
+    return <AuthenticationModule mode="register" />;
 }

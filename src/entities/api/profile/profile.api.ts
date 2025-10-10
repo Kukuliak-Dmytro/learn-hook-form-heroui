@@ -1,5 +1,5 @@
 import { Profile } from '@/shared/lib/db/schema';
-import { selectProfile } from '@/shared/lib/db/queries/profile/select';
+import { selectProfile } from './profile.query';
 import { createClient } from '@/shared/lib/supabase/server';
 
 /**

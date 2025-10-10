@@ -6,23 +6,27 @@ import { Button } from "@heroui/react";
 import { useForm, SubmitHandler } from 'react-hook-form';
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useTranslations } from 'next-intl';
-import { trackEvent, clearUser, endSession } from "@/shared/lib/mixpanelCLient";
-import { authAPI } from "@/entities/api/auth";
 import { useRouter } from "@/shared/config/navigation";
-import { profileSchema, ProfileFormData } from "@/entities/models";
-import { useErrorTranslator } from "@/shared/lib/errorTranslator";
+import { createProfileValidationSchema } from "../../profile-management.service";
+import { ProfileFormData } from "../../profile-management.interface";
+import { ProfileManagementService } from "../../profile-management.service";
+import { PROFILE_MANAGEMENT_CONSTANTS } from "../../profile-management.constant";
 import { Profile } from "@/shared/lib/db/schema";
 
-export const ProfileForm = ({ initialData }: { initialData: Profile }) => {
+interface ProfileFormProps {
+    initialData: Profile;
+}
+
+export const ProfileForm = ({ initialData }: ProfileFormProps) => {
     // Form state management
     const [isEditing, setIsEditing] = useState(false);
     const router = useRouter();
     const t = useTranslations('auth.profile');
-    const { translateError } = useErrorTranslator();
+    const tValidation = useTranslations('auth.validation');
 
     // React Hook Form setup with pre-loaded data
     const { register, handleSubmit, formState: { errors }, setError } = useForm<ProfileFormData>({
-        resolver: zodResolver(profileSchema),
+        resolver: zodResolver(createProfileValidationSchema(tValidation)),
         defaultValues: {
             firstName: initialData.firstName || '',
             lastName: initialData.lastName || '',
@@ -31,39 +35,10 @@ export const ProfileForm = ({ initialData }: { initialData: Profile }) => {
     });
 
     const handleFormSubmit: SubmitHandler<ProfileFormData> = async (data) => {
-        // Track profile update attempt
-        trackEvent('Profile Update Attempt', {
-            email: initialData.email,
-            timestamp: new Date().toISOString(),
-            update_method: 'form'
-        });
+        const result = await ProfileManagementService.handleProfileUpdate(data, initialData, setError);
 
-        try {
-            // TODO: Implement profile update service
-            // await profileClientService.updateProfile(data);
-
-            // Track successful profile update
-            const updatedFields = Object.keys(data).filter(key =>
-                data[key as keyof ProfileFormData] !== initialData[key as keyof Profile]
-            );
-
-            trackEvent('Profile Updated', {
-                email: initialData.email,
-                updated_fields: updatedFields,
-                timestamp: new Date().toISOString(),
-                update_method: 'form'
-            });
-
+        if (result.success) {
             setIsEditing(false); // Exit edit mode on success
-        } catch (error) {
-            // Track profile update failure
-            trackEvent('Profile Update Failed', {
-                email: initialData.email,
-                error_message: error instanceof Error ? error.message : 'Unknown error',
-                timestamp: new Date().toISOString()
-            });
-
-            setError('root', { message: translateError(error as { message: string }) });
         }
     };
 
@@ -71,19 +46,8 @@ export const ProfileForm = ({ initialData }: { initialData: Profile }) => {
     const handleEdit = () => setIsEditing(true);
 
     const handleLogout = async () => {
-        // Track logout event
-        trackEvent('User Logout', {
-            email: initialData.email,
-            timestamp: new Date().toISOString(),
-            logout_method: 'manual'
-        });
-
-        // End session and clear user identification in Mixpanel
-        endSession();
-        clearUser();
-
-        await authAPI.signOut();
-        router.push('/auth/login');
+        await ProfileManagementService.handleLogout(initialData);
+        router.push(PROFILE_MANAGEMENT_CONSTANTS.ROUTES.LOGIN);
     };
 
     return (

@@ -3,7 +3,8 @@
         "home": "Home",
         "profile": "Profile",
         "login": "Login",
-        "register": "Register"
+        "register": "Register",
+        "posts": "Posts"
     },
     "home": {
         "title": "Welcome",
