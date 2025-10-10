@@ -1,6 +1,5 @@
-import { Profile } from '@/shared/lib/db/schema';
-import { selectProfile } from './profile.query';
-import { createClient } from '@/shared/lib/supabase/server';
+import { InsertProfile, Profile } from '@/shared/lib/db/schema';
+import { insertProfile, selectProfile } from './profile.query';
 
 /**
  * Server-side profile service
@@ -11,17 +10,8 @@ import { createClient } from '@/shared/lib/supabase/server';
  * - No HTTP overhead for server-side operations
  */
 export const profileAPI = {
-    async getProfile(): Promise<Profile> {
-        const supabase = await createClient();
-
-        // Get the current user from Supabase session
-        const { data: { user }, error: authError } = await supabase.auth.getUser();
-
-        if (authError || !user) {
-            throw new Error('Unauthorized');
-        }
-
-        const profile = await selectProfile(user.id);
+    async getProfile(id: string): Promise<Profile> {
+        const profile = await selectProfile(id);
 
         if (!profile) {
             throw new Error('Profile not found');
@@ -29,4 +19,9 @@ export const profileAPI = {
 
         return profile;
     },
+    async createProfile(profileData: InsertProfile): Promise<Profile> {
+        const profile = await insertProfile(profileData);
+
+        return profile;
+    }
 };

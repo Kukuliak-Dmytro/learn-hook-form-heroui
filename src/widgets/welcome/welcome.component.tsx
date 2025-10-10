@@ -4,14 +4,14 @@ import { Button } from "@heroui/button";
 import { Card, CardHeader, CardBody } from "@heroui/card";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { useCurrentUser } from "@/shared/hooks/useCurrentUser";
+import { useProfile } from "@/shared/hooks/useProfile";
 
 interface WelcomeProps {
     flagValue: boolean;
 }
 
 export const Welcome = ({ flagValue }: WelcomeProps) => {
-    const { data: currentUser, isLoading: userLoading, error: userError } = useCurrentUser();
+    const { data: currentUser, isLoading: userLoading, error: userError } = useProfile();
     const t = useTranslations('home');
     const tAuth = useTranslations('auth');
 

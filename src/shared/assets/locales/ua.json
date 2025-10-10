@@ -121,7 +121,8 @@
             "nameMinLength": "Ім'я має бути принаймні 2 символи",
             "passwordMinLength": "Пароль має бути принаймні 6 символів",
             "firstNameMinLength": "Ім'я має бути принаймні 4 символи",
-            "firstNameMaxLength": "Ім'я має бути менше 255 символів"
+            "firstNameMaxLength": "Ім'я має бути менше 255 символів",
+            "lastNameMaxLength": "Прізвище має бути менше 255 символів"
         }
     }
 }

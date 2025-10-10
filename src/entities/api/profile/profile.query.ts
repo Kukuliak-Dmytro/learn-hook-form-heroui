@@ -7,13 +7,6 @@ export const selectProfile = async (id: string) => {
     return result[0]
 }
 
-export const selectProfileWithQuery = async (id: string) => {
-    const result = await db.query.profilesTable.findFirst({
-        where: (profiles, { eq }) => eq(profiles.id, id)
-    })
-    return result
-}
-
 export const insertProfile = async (profileData: InsertProfile) => {
     const result = await db.insert(profilesTable).values(profileData).returning()
     return result[0]

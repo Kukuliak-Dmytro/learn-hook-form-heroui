@@ -37,7 +37,7 @@ export const postsTable = pgTable('posts_table', {
 export type Profile = typeof profilesTable.$inferSelect;
 export type InsertProfile = typeof profilesTable.$inferInsert;
 export type Post = typeof postsTable.$inferSelect;
-
+export type InsertPost = typeof postsTable.$inferInsert;
 // Zod schema for form validation
 export const profileFormSchema = createInsertSchema(profilesTable).omit({
     id: true,

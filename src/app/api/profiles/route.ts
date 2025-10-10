@@ -1,43 +1,34 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { selectProfile } from '@/entities/api/profile';
-import { insertProfile } from '@/entities/api/profile/profile.query';
+import { profileAPI } from '@/entities/api/profile/index';
 import { Profile } from '@/shared/lib/db/schema';
 import { createClient } from '@/shared/lib/supabase/server';
 
 // GET /api/profiles - Get current user's profile
 export async function GET() {
     try {
-        console.log('🔍 API: Starting profile fetch...');
         const supabase = await createClient();
 
         // Get the current user from Supabase session
         const { data: { user }, error: authError } = await supabase.auth.getUser();
-        console.log('👤 API: User data:', { user: user?.id, authError });
 
         if (authError || !user) {
-            console.log('❌ API: Unauthorized - no user found');
             return NextResponse.json(
                 { error: 'Unauthorized' },
                 { status: 401 }
             );
         }
 
-        console.log('🔍 API: Looking for profile with user ID:', user.id);
-        const profile = await selectProfile(user.id);
-        console.log('📋 API: Profile found:', profile);
+        const profile = await profileAPI.getProfile(user.id);
 
         if (!profile) {
-            console.log('❌ API: Profile not found in database');
             return NextResponse.json(
                 { error: 'Profile not found' },
                 { status: 404 }
             );
         }
 
-        console.log('✅ API: Returning profile successfully');
         return NextResponse.json(profile);
     } catch (error) {
-        console.error('💥 API: Error fetching profile:', error);
         return NextResponse.json(
             { error: 'Internal server error' },
             { status: 500 }
@@ -76,10 +67,9 @@ export async function POST(request: NextRequest) {
             id: user.id
         };
 
-        const profile = await insertProfile(profileData);
+        const profile = await profileAPI.createProfile(profileData);
         return NextResponse.json(profile, { status: 201 });
     } catch (error) {
-        console.error('Error creating profile:', error);
         return NextResponse.json(
             { error: 'Internal server error' },
             { status: 500 }

@@ -121,7 +121,8 @@
             "nameMinLength": "Name must be at least 2 characters",
             "passwordMinLength": "Password must be at least 6 characters",
             "firstNameMinLength": "First name must be at least 4 characters",
-            "firstNameMaxLength": "First name must be less than 255 characters"
+            "firstNameMaxLength": "First name must be less than 255 characters",
+            "lastNameMaxLength": "Last name must be less than 255 characters"
         }
     }
 }
