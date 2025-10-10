@@ -20,13 +20,3 @@ export function usePosts() {
         }
     });
 }
-export function usePost(id: string) {
-    return useQuery({
-        queryKey: ['posts', id],
-        queryFn: async () => {
-            const response = await httpClient.get(`posts/${id}`)
-            const post: Post = await response.json()
-            return post
-        }
-    });
-}

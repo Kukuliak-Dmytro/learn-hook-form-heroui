@@ -1,14 +1,12 @@
-"use client"
-import { usePost } from "@/shared/hooks/index";
-import { useParams } from "next/navigation";
+import { postsAPI } from "@/entities/api/posts";
 
-export default function Page({ }: {
+export default async function Page({ params }: {
+
     params: Promise<{ slug: string }>
 }) {
-    const params = useParams<{ slug: string }>()
-    const { data: post, isLoading, error } = usePost(params.slug)
-    console.log(post)
-    if (isLoading) return <div>Loading...</div>
-    if (error) return <div>Error: {error.message}</div>
-    return <div>My Post: {post?.title}</div>
+    const { slug } = await params;
+    const post = await postsAPI.getPostById(parseInt(slug))
+
+
+    return <div>My Post: {JSON.stringify(post)}</div>
 }

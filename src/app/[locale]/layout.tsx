@@ -8,6 +8,13 @@ import { hasLocale } from "next-intl";
 import { notFound } from "next/navigation";
 import { routing } from "@/shared/config/routing";
 import { getMessages } from "next-intl/server";
+
+// Generate static params for all supported locales
+export async function generateStaticParams() {
+  return routing.locales.map((locale) => ({
+    locale: locale,
+  }));
+}
 const geistSans = Geist({
   variable: "--font-geist-sans",
   subsets: ["latin"],
