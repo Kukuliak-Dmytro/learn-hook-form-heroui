@@ -7,16 +7,15 @@ export function usePosts() {
         queryKey: ['posts'],
         queryFn: async () => {
             try {
-
-
-                const response = await httpClient.get('posts')
-                const posts: Post[] = await response.json()
-                return posts
+                const response = await httpClient.get('posts');
+                const posts: Post[] = await response.json();
+                return posts;
+            } catch (error) {
+                console.error('Error fetching posts:', error);
+                throw error; // Let React Query handle the error
             }
-            catch (error) {
-                console.error('Error fetching posts:', error)
-                return []
-            }
-        }
+        },
+        staleTime: 1000 * 60 * 5, // 5 minutes
+        gcTime: 1000 * 60 * 10, // 10 minutes
     });
 }

@@ -12,55 +12,46 @@ import { Spinner } from "@heroui/spinner";
  */
 export default function ProfileLoading() {
     return (
-        <div className="max-w-2xl mx-auto p-6">
-            <Card className="shadow-lg">
-                <CardHeader className="text-center pb-4">
-                    <div className="h-8 w-48 mx-auto bg-gray-200 rounded-lg animate-pulse"></div>
-                    <div className="h-4 w-64 mx-auto mt-2 bg-gray-200 rounded-lg animate-pulse"></div>
+        <div className="max-w-4xl mx-auto p-6">
+            <Card className="min-w-4xl min-h-2xl shadow-lg">
+                <CardHeader className="pb-4">
+                    <div className="space-y-2">
+                        <div className="h-8 w-32 bg-gray-200 rounded-lg animate-pulse"></div>
+                        <div className="h-4 w-48 bg-gray-200 rounded-lg animate-pulse"></div>
+                    </div>
                 </CardHeader>
-                <CardBody className="space-y-6">
-                    {/* Form fields skeleton */}
-                    <div className="space-y-4">
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+
+                <CardBody className="space-y-4">
+                    {/* Form fields skeleton - matches actual 2-column grid layout */}
+                    <div className="grid gap-2">
+                        <div className="grid grid-cols-2 gap-2">
+                            {/* First Name field */}
                             <div className="space-y-2">
                                 <div className="h-4 w-20 bg-gray-200 rounded-lg animate-pulse"></div>
                                 <div className="h-10 w-full bg-gray-200 rounded-lg animate-pulse"></div>
                             </div>
+
+                            {/* Last Name field */}
                             <div className="space-y-2">
-                                <div className="h-4 w-24 bg-gray-200 rounded-lg animate-pulse"></div>
+                                <div className="h-4 w-20 bg-gray-200 rounded-lg animate-pulse"></div>
+                                <div className="h-10 w-full bg-gray-200 rounded-lg animate-pulse"></div>
+                            </div>
+
+                            {/* Email field - spans both columns */}
+                            <div className="col-span-2 space-y-2">
+                                <div className="h-4 w-16 bg-gray-200 rounded-lg animate-pulse"></div>
                                 <div className="h-10 w-full bg-gray-200 rounded-lg animate-pulse"></div>
                             </div>
                         </div>
 
-                        <div className="space-y-2">
-                            <div className="h-4 w-16 bg-gray-200 rounded-lg animate-pulse"></div>
-                            <div className="h-10 w-full bg-gray-200 rounded-lg animate-pulse"></div>
+                        {/* Action buttons skeleton - matches actual button layout */}
+                        <div className="flex gap-2">
+                            <div className="h-10 w-16 bg-gray-200 rounded-lg animate-pulse"></div>
+                            <div className="h-10 w-20 bg-gray-200 rounded-lg animate-pulse"></div>
                         </div>
-
-                        <div className="space-y-2">
-                            <div className="h-4 w-20 bg-gray-200 rounded-lg animate-pulse"></div>
-                            <div className="h-10 w-full bg-gray-200 rounded-lg animate-pulse"></div>
-                        </div>
-
-                        <div className="space-y-2">
-                            <div className="h-4 w-12 bg-gray-200 rounded-lg animate-pulse"></div>
-                            <div className="h-20 w-full bg-gray-200 rounded-lg animate-pulse"></div>
-                        </div>
-                    </div>
-
-                    {/* Action buttons skeleton */}
-                    <div className="flex justify-end space-x-3 pt-4">
-                        <div className="h-10 w-20 bg-gray-200 rounded-lg animate-pulse"></div>
-                        <div className="h-10 w-16 bg-gray-200 rounded-lg animate-pulse"></div>
                     </div>
                 </CardBody>
             </Card>
-
-            {/* Loading indicator */}
-            <div className="flex justify-center items-center mt-8">
-                <Spinner size="lg" />
-                <span className="ml-3 text-gray-600">Loading profile data...</span>
-            </div>
         </div>
     );
 }
