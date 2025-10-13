@@ -8,12 +8,18 @@ import { createClient } from '@/shared/lib/supabase/client';
  * - Trust Supabase's proactive refresh for most cases
  * - Only handle the edge case of 401 errors with retry
  * - Keep it simple and focused
+ * - Use this only on the client, since we import client version of supabase
+ * - for the server, we can use the lib  directly, or the ORM functions directly
  */
 export const createAuthenticatedClient = (): KyInstance => {
     const supabase = createClient();
+    const prefixUrl = typeof window === 'undefined'
+        ? `${process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000'}/api`
+        : '/api';
+
 
     return ky.create({
-        prefixUrl: '/api',
+        prefixUrl,
         timeout: 30000,
         retry: {
             limit: 2, // Reduced retry limit

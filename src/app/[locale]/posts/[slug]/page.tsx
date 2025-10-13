@@ -1,3 +1,4 @@
+
 import { postsAPI } from "@/entities/api/posts";
 import { Card, CardHeader, CardBody, CardFooter } from "@heroui/card";
 import { Button } from "@heroui/button";
@@ -6,7 +7,8 @@ import { Link } from "@/shared/config/navigation";
 import { notFound } from "next/navigation";
 
 // Force dynamic rendering for this route
-export const dynamic = 'force-dynamic';
+//I think this is AI slop
+// export const dynamic = 'force-dynamic';
 
 export default async function Page({ params }: {
     params: Promise<{ slug: string }>

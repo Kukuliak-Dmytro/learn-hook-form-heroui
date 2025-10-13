@@ -1,2 +1,2 @@
 export { useProfile } from './useProfile';
-export { usePosts } from './usePosts';
+export { usePostsOptions } from './usePosts';
