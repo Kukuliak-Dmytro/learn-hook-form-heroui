@@ -4,7 +4,9 @@
         "profile": "Profile",
         "login": "Login",
         "register": "Register",
-        "posts": "Posts"
+        "posts": "Posts (React Query)",
+        "postsProps": "Posts (Server Props)",
+        "archDemo": "Architecture Demo"
     },
     "home": {
         "title": "Welcome",

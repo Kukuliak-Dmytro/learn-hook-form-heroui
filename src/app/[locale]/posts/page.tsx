@@ -9,12 +9,13 @@ import { Post } from "@/shared/lib/db/schema";
 import PostsLoading from "./loading";
 
 export default function Page() {
-    //use the cached posts that were prefetched in the layout - on the server
-    //this is important because it allows for decreased latency on the client
-    //since the posts are already in the cache, we don't need to fetch them again
+    // Use the cached posts that were prefetched in the layout on the server
+    // This allows for instant rendering from cache with no loading state flash
     const { data: posts, isLoading, isError, error } = useQuery(usePostsOptions());
 
-    if (isLoading) {
+    // Only show loading if we truly have no data (shouldn't happen with prefetch)
+    // This prevents the flash of loading state during hydration
+    if (isLoading && !posts) {
         return <PostsLoading />;
     }
 

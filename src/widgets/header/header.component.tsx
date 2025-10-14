@@ -23,33 +23,36 @@ export const Header = () => {
                     </div>
 
                     {/* Navigation Links */}
-                    <nav className="hidden md:flex items-center space-x-6">
+                    <nav className="hidden md:flex items-center space-x-4">
                         <Link
                             href={`/${locale}`}
-                            className="text-foreground hover:text-primary transition-colors"
+                            className="text-foreground hover:text-primary transition-colors text-sm"
                         >
                             {t('home')}
                         </Link>
                         <Link
                             href={`/${locale}/profile`}
-                            className="text-foreground hover:text-primary transition-colors"
+                            className="text-foreground hover:text-primary transition-colors text-sm"
                         >
                             {t('profile')}
                         </Link>
                         <Link
-                            href={`/${locale}/auth/login`}
-                            className="text-foreground hover:text-primary transition-colors"
+                            href={`/${locale}/posts`}
+                            className="text-foreground hover:text-primary transition-colors text-sm"
                         >
-                            {t('login')}
+                            {t('posts')}
                         </Link>
                         <Link
-                            href={`/${locale}/auth/register`}
-                            className="text-foreground hover:text-primary transition-colors"
+                            href={`/${locale}/posts-props`}
+                            className="text-foreground hover:text-primary transition-colors text-sm"
                         >
-                            {t('register')}
+                            {t('postsProps')}
                         </Link>
-                        <Link href={`/${locale}/posts`} className="text-foreground hover:text-primary transition-colors">
-                            {t('posts')}
+                        <Link
+                            href={`/${locale}/architecture-demo`}
+                            className="text-foreground hover:text-primary transition-colors text-sm font-semibold"
+                        >
+                            {t('archDemo')}
                         </Link>
                     </nav>
 
@@ -88,16 +91,22 @@ export const Header = () => {
                             {t('profile')}
                         </Link>
                         <Link
-                            href={`/${locale}/auth/login`}
+                            href={`/${locale}/posts`}
                             className="block px-3 py-2 text-foreground hover:text-primary transition-colors"
                         >
-                            {t('login')}
+                            {t('posts')}
                         </Link>
                         <Link
-                            href={`/${locale}/auth/register`}
+                            href={`/${locale}/posts-props`}
                             className="block px-3 py-2 text-foreground hover:text-primary transition-colors"
                         >
-                            {t('register')}
+                            {t('postsProps')}
+                        </Link>
+                        <Link
+                            href={`/${locale}/architecture-demo`}
+                            className="block px-3 py-2 text-foreground hover:text-primary transition-colors font-semibold"
+                        >
+                            {t('archDemo')}
                         </Link>
                     </div>
                 </div>

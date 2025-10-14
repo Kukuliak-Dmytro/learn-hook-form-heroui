@@ -4,7 +4,9 @@
         "profile": "Профіль",
         "login": "Увійти",
         "register": "Реєстрація",
-        "posts": "Статті"
+        "posts": "Статті (React Query)",
+        "postsProps": "Статті (Server Props)",
+        "archDemo": "Демо Архітектури"
     },
     "home": {
         "title": "Ласкаво просимо",
