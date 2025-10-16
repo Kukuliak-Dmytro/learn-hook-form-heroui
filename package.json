@@ -12,7 +12,7 @@
   "type": "module",
   "dependencies": {
     "@flags-sdk/growthbook": "^0.1.0",
-    "@heroui/react": "^2.8.4",
+    "@heroui/react": "^2.8.5",
     "@heroui/select": "^2.4.27",
     "@hookform/resolvers": "^5.2.2",
     "@sentry/nextjs": "^10.17.0",
@@ -23,7 +23,7 @@
     "drizzle-orm": "^0.44.6",
     "drizzle-zod": "^0.8.3",
     "flags": "^4.0.1",
-    "framer-motion": "^12.23.22",
+    "framer-motion": "^12.23.24",
     "jsonwebtoken": "^9.0.2",
     "ky": "^1.11.0",
     "mixpanel": "^0.18.1",
